@@ -1,0 +1,193 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource/ibm-plex-mono/600.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   SISTEMA DE DISEÑO — "Basalto y Tezontle"
+   Paleta derivada de los materiales del territorio de Tlalpan:
+   basalto (piedra volcánica azul-oscura del pedregal del Xitle)
+   y tezontle (roca naranja del centro histórico de Tlalpan).
+   Portado del prototipo original a tokens semánticos de shadcn/ui.
+   ============================================================ */
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.66);
+  --radius-md: calc(var(--radius) * 0.85);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.5);
+  --radius-2xl: calc(var(--radius) * 2.15);
+  --radius-3xl: calc(var(--radius) * 2.6);
+
+  /* Tokens de marca — no forman parte del set semántico shadcn,
+     pero se usan directamente para colores por categoría/estado
+     (badges, pines de mapa, insignias) igual que el prototipo original. */
+  --color-brand-basalto: var(--brand-basalto);
+  --color-brand-basalto-2: var(--brand-basalto-2);
+  --color-brand-pedregal: var(--brand-pedregal);
+  --color-brand-azul: var(--brand-azul);
+  --color-brand-azul-900: var(--brand-azul-900);
+  --color-brand-azul-700: var(--brand-azul-700);
+  --color-brand-cielo: var(--brand-cielo);
+  --color-brand-tezontle: var(--brand-tezontle);
+  --color-brand-tezontle-2: var(--brand-tezontle-2);
+  --color-brand-cempa: var(--brand-cempa);
+  --color-brand-ok: var(--brand-ok);
+  --color-brand-alerta: var(--brand-alerta);
+  --color-brand-error: var(--brand-error);
+}
+
+:root {
+  --background: #F4F6FA;
+  --foreground: #0D1B2A;
+  --card: #FFFFFF;
+  --card-foreground: #0D1B2A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0D1B2A;
+  --primary: #1668D9;
+  --primary-foreground: #FFFFFF;
+  --secondary: #EEF2F8;
+  --secondary-foreground: #0D1B2A;
+  --muted: #EEF2F8;
+  --muted-foreground: #5C6E85;
+  --accent: #EEF2F8;
+  --accent-foreground: #0D1B2A;
+  --destructive: #B42318;
+  --border: #E2E8F2;
+  --input: #E2E8F2;
+  --ring: #1668D9;
+  --chart-1: #5AA9FF;
+  --chart-2: #F97B2F;
+  --chart-3: #1668D9;
+  --chart-4: #E2571F;
+  --chart-5: #0B3B7A;
+  --radius: 0.75rem;
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #0D1B2A;
+  --sidebar-primary: #1668D9;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #EEF2F8;
+  --sidebar-accent-foreground: #0D1B2A;
+  --sidebar-border: #E2E8F2;
+  --sidebar-ring: #1668D9;
+
+  --brand-basalto: #0A1B2E;
+  --brand-basalto-2: #102A44;
+  --brand-pedregal: #16395C;
+  --brand-azul: #1668D9;
+  --brand-azul-900: #0B3B7A;
+  --brand-azul-700: #0F55B8;
+  --brand-cielo: #5AA9FF;
+  --brand-tezontle: #E2571F;
+  --brand-tezontle-2: #F97B2F;
+  --brand-cempa: #FFB04D;
+  --brand-ok: #12855F;
+  --brand-alerta: #C2410C;
+  --brand-error: #B42318;
+}
+
+.dark {
+  --background: #0A1B2E;
+  --foreground: #F4F6FA;
+  --card: #102A44;
+  --card-foreground: #F4F6FA;
+  --popover: #102A44;
+  --popover-foreground: #F4F6FA;
+  --primary: #5AA9FF;
+  --primary-foreground: #0A1B2E;
+  --secondary: #16395C;
+  --secondary-foreground: #F4F6FA;
+  --muted: #16395C;
+  --muted-foreground: #8FAECF;
+  --accent: #16395C;
+  --accent-foreground: #F4F6FA;
+  --destructive: #F5867A;
+  --border: rgba(255, 255, 255, 0.12);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: #5AA9FF;
+  --chart-1: #5AA9FF;
+  --chart-2: #F97B2F;
+  --chart-3: #7FC4E8;
+  --chart-4: #E2571F;
+  --chart-5: #FFB04D;
+  --sidebar: #102A44;
+  --sidebar-foreground: #F4F6FA;
+  --sidebar-primary: #5AA9FF;
+  --sidebar-primary-foreground: #0A1B2E;
+  --sidebar-accent: #16395C;
+  --sidebar-accent-foreground: #F4F6FA;
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+  --sidebar-ring: #5AA9FF;
+
+  --brand-basalto: #0A1B2E;
+  --brand-basalto-2: #102A44;
+  --brand-pedregal: #16395C;
+  --brand-azul: #5AA9FF;
+  --brand-azul-900: #0B3B7A;
+  --brand-azul-700: #7FC4E8;
+  --brand-cielo: #5AA9FF;
+  --brand-tezontle: #F97B2F;
+  --brand-tezontle-2: #FFB04D;
+  --brand-cempa: #FFB04D;
+  --brand-ok: #3FCB9B;
+  --brand-alerta: #F0913C;
+  --brand-error: #F5867A;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+@layer utilities {
+  .font-mono-label {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+  }
+}

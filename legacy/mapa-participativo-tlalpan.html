@@ -1,0 +1,2685 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cartografía Creativa · Distrito Tlalpan — Prototipo</title>
+<meta name="description" content="Prototipo funcional del mapa digital participativo de ecosistemas creativos locales — Distrito Tlalpan, Ciudad de México.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SISTEMA DE DISEÑO — "Basalto y Tezontle"
+   Paleta derivada de los materiales del propio territorio:
+   basalto (piedra volcánica azul-oscura del pedregal del Xitle)
+   y tezontle (roca naranja del centro histórico de Tlalpan).
+   ============================================================ */
+:root{
+  --basalto:#0A1B2E;
+  --basalto-2:#102A44;
+  --pedregal:#16395C;
+  --azul:#1668D9;
+  --azul-900:#0B3B7A;
+  --azul-700:#0F55B8;
+  --cielo:#5AA9FF;
+  --tezontle:#E2571F;
+  --tezontle-2:#F97B2F;
+  --cempa:#FFB04D;
+
+  --papel:#F4F6FA;
+  --blanco:#FFFFFF;
+  --linea:#E2E8F2;
+  --linea-2:#EEF2F8;
+  --tinta:#0D1B2A;
+  --gris:#5C6E85;
+  --gris-2:#8B9BAF;
+
+  --ok:#12855F;
+  --alerta:#C2410C;
+  --error:#B42318;
+
+  --grad:linear-gradient(118deg,#0A1B2E 0%,#12467F 28%,#1F7AD4 50%,#F0913C 82%,#E2571F 100%);
+  --grad-suave:linear-gradient(118deg,#0F55B8 0%,#2E86F0 45%,#FFA24D 88%,#F26A21 100%);
+
+  --r-s:8px; --r-m:12px; --r-l:18px; --r-xl:26px;
+  --sombra:0 1px 2px rgba(13,27,42,.06), 0 8px 24px -12px rgba(13,27,42,.18);
+  --sombra-alta:0 24px 60px -24px rgba(10,27,46,.45);
+
+  --display:'Archivo','Helvetica Neue',system-ui,-apple-system,sans-serif;
+  --mono:'IBM Plex Mono','SFMono-Regular',Menlo,Consolas,monospace;
+
+  --h-top:60px; --w-rail:286px; --w-ficha:392px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--display);
+  background:var(--papel);
+  color:var(--tinta);
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:none;cursor:pointer}
+a{color:var(--azul-700);text-decoration:none}
+svg{display:block}
+:focus-visible{outline:2.5px solid var(--tezontle);outline-offset:2px;border-radius:4px}
+::selection{background:rgba(226,87,31,.22)}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris-2);font-weight:500}
+.mono{font-family:var(--mono)}
+.oculto{display:none !important}
+
+/* ============================ ACCESO ============================ */
+#acceso{
+  position:fixed;inset:0;z-index:100;
+  background:var(--basalto);
+  display:grid;grid-template-columns:1.15fr .85fr;
+  transition:opacity .5s ease, visibility .5s;
+}
+#acceso.fuera{opacity:0;visibility:hidden;pointer-events:none}
+.acceso-arte{position:relative;overflow:hidden;background:var(--grad)}
+.acceso-arte svg{position:absolute;inset:0;width:100%;height:100%}
+.acceso-arte .velo{position:absolute;inset:0;background:radial-gradient(120% 90% at 18% 12%,rgba(10,27,46,.05) 0%,rgba(10,27,46,.72) 78%)}
+.acceso-texto{position:absolute;left:56px;right:56px;bottom:52px;z-index:2;color:#fff;max-width:560px}
+.acceso-texto h1{font-size:clamp(30px,3.4vw,46px);font-weight:800;letter-spacing:-.025em;line-height:1.05}
+.acceso-texto h1 em{font-style:normal;color:var(--cempa)}
+.acceso-texto p{margin-top:14px;font-size:15px;color:rgba(255,255,255,.82);max-width:460px}
+.acceso-cifras{display:flex;gap:30px;margin-top:30px;padding-top:22px;border-top:1px solid rgba(255,255,255,.22)}
+.acceso-cifras div span{display:block;font-family:var(--mono);font-size:22px;font-weight:600;color:#fff}
+.acceso-cifras div small{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.acceso-marca{position:absolute;top:40px;left:56px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff}
+
+.acceso-panel{display:flex;align-items:center;justify-content:center;padding:40px;background:var(--blanco)}
+.acceso-caja{width:100%;max-width:376px}
+.acceso-caja h2{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:14px 0 6px}
+.acceso-caja>p{color:var(--gris);font-size:13.5px;margin-bottom:26px}
+.campo{margin-bottom:16px}
+.campo label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--tinta)}
+.campo .ayuda{font-weight:400;color:var(--gris-2);font-size:11.5px}
+.input{
+  width:100%;padding:11px 13px;border:1px solid var(--linea);border-radius:var(--r-m);
+  background:var(--blanco);font-size:14px;transition:border-color .15s, box-shadow .15s;
+}
+.input:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 3.5px rgba(22,104,217,.14)}
+.input-clave{display:flex;align-items:center;gap:8px;border:1px solid var(--linea);border-radius:var(--r-m);padding-right:8px;background:#fff}
+.input-clave:focus-within{border-color:var(--azul);box-shadow:0 0 0 3.5px rgba(22,104,217,.14)}
+.input-clave input{flex:1;border:none;padding:11px 13px;background:none;font-family:var(--mono);letter-spacing:.04em}
+.input-clave input:focus{outline:none}
+.input-clave button{padding:6px;border-radius:6px;color:var(--gris-2)}
+.input-clave button:hover{color:var(--azul);background:var(--linea-2)}
+
+.pista{
+  display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:var(--r-m);
+  background:linear-gradient(100deg,rgba(22,104,217,.07),rgba(226,87,31,.09));
+  border:1px dashed rgba(22,104,217,.35);margin-bottom:20px;
+}
+.pista-txt{flex:1;font-size:12px;color:var(--gris)}
+.pista-txt b{font-family:var(--mono);color:var(--tinta);font-size:12.5px}
+.pista button{font-size:11.5px;font-weight:600;color:var(--azul-700);white-space:nowrap;padding:4px 8px;border-radius:6px}
+.pista button:hover{background:rgba(22,104,217,.1)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 16px;border-radius:var(--r-m);font-size:13.5px;font-weight:600;
+  transition:transform .12s ease, box-shadow .15s, background .15s, border-color .15s;
+  border:1px solid transparent;white-space:nowrap;
+}
+.btn:active{transform:translateY(1px)}
+.btn-p{background:var(--azul);color:#fff;box-shadow:0 6px 16px -8px rgba(22,104,217,.9)}
+.btn-p:hover{background:var(--azul-700)}
+.btn-n{background:var(--tezontle);color:#fff;box-shadow:0 6px 16px -8px rgba(226,87,31,.9)}
+.btn-n:hover{background:#C9481A}
+.btn-f{background:var(--blanco);border-color:var(--linea);color:var(--tinta)}
+.btn-f:hover{border-color:var(--gris-2);background:var(--linea-2)}
+.btn-g{background:transparent;color:var(--gris);padding:9px 12px}
+.btn-g:hover{background:var(--linea-2);color:var(--tinta)}
+.btn-bloque{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-mini{padding:7px 11px;font-size:12.5px;border-radius:9px}
+
+.sep{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--gris-2);font-size:11.5px}
+.sep::before,.sep::after{content:'';flex:1;height:1px;background:var(--linea)}
+.acceso-pie{margin-top:26px;font-size:11.5px;color:var(--gris-2);line-height:1.6}
+.acceso-error{color:var(--error);font-size:12.5px;margin-top:10px;display:flex;gap:6px;align-items:center}
+
+/* ============================ APLICACIÓN ============================ */
+#app{display:none;height:100%;flex-direction:column}
+#app.viva{display:flex}
+
+.topbar{
+  height:var(--h-top);flex:0 0 auto;display:flex;align-items:center;gap:14px;
+  padding:0 16px;background:var(--blanco);border-bottom:1px solid var(--linea);z-index:40;
+}
+.marca{display:flex;align-items:center;gap:10px;padding-right:14px;border-right:1px solid var(--linea);height:32px}
+.marca-glifo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;flex:0 0 auto;box-shadow:0 4px 12px -6px rgba(226,87,31,.8)}
+.marca-txt strong{display:block;font-size:13.5px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.marca-txt span{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2)}
+
+.nav{display:flex;gap:2px;margin-left:6px}
+.nav button{
+  position:relative;padding:8px 13px;border-radius:9px;font-size:13px;font-weight:500;color:var(--gris);
+  display:flex;align-items:center;gap:7px;
+}
+.nav button:hover{background:var(--linea-2);color:var(--tinta)}
+.nav button.on{color:var(--tinta);font-weight:600;background:var(--linea-2)}
+.nav button.on::after{content:'';position:absolute;left:13px;right:13px;bottom:-1px;height:2.5px;border-radius:2px;background:var(--grad-suave)}
+.nav button.trabado{opacity:.45}
+.nav .conteo{font-family:var(--mono);font-size:10px;font-weight:600;background:var(--tezontle);color:#fff;border-radius:20px;padding:1px 5px;min-width:16px;text-align:center}
+
+.busca{
+  flex:1;max-width:400px;margin-left:auto;display:flex;align-items:center;gap:8px;
+  border:1px solid var(--linea);border-radius:10px;padding:0 10px;background:var(--papel);height:36px;
+}
+.busca:focus-within{border-color:var(--azul);background:#fff;box-shadow:0 0 0 3.5px rgba(22,104,217,.12)}
+.busca input{flex:1;border:none;background:none;font-size:13px}
+.busca input:focus{outline:none}
+.busca kbd{font-family:var(--mono);font-size:10px;color:var(--gris-2);border:1px solid var(--linea);border-radius:4px;padding:1px 5px;background:#fff}
+
+.rol{display:flex;align-items:center;gap:8px;padding:5px 9px 5px 6px;border:1px solid var(--linea);border-radius:30px;background:var(--blanco)}
+.rol:hover{border-color:var(--gris-2)}
+.rol-av{width:26px;height:26px;border-radius:50%;background:var(--grad);display:grid;place-items:center;color:#fff;font-family:var(--mono);font-size:10.5px;font-weight:600}
+.rol-txt{text-align:left;line-height:1.2}
+.rol-txt b{display:block;font-size:12px;font-weight:600}
+.rol-txt small{font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;color:var(--gris-2)}
+
+.cuerpo{flex:1;display:flex;min-height:0;position:relative}
+
+/* ---------------------------- RIEL DE FILTROS ---------------------------- */
+.riel{
+  width:var(--w-rail);flex:0 0 auto;background:var(--blanco);border-right:1px solid var(--linea);
+  display:flex;flex-direction:column;min-height:0;
+}
+.riel-cab{padding:14px 16px 10px;border-bottom:1px solid var(--linea-2);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.riel-cab h3{font-size:13px;font-weight:700;flex:1;display:flex;align-items:center;gap:7px}
+.riel-scroll{flex:1;overflow-y:auto;padding:4px 0 20px}
+.riel-scroll::-webkit-scrollbar{width:8px}
+.riel-scroll::-webkit-scrollbar-thumb{background:var(--linea);border-radius:8px;border:2px solid #fff}
+.grupo{padding:14px 16px;border-bottom:1px solid var(--linea-2)}
+.grupo-cab{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.grupo-cab h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gris);font-weight:600}
+.grupo-cab .flecha{color:var(--gris-2);transition:transform .2s}
+.grupo.plegado .flecha{transform:rotate(-90deg)}
+.grupo.plegado .grupo-cuerpo{display:none}
+.grupo-cuerpo{margin-top:11px;display:flex;flex-direction:column;gap:3px}
+
+.opcion{
+  display:flex;align-items:center;gap:9px;padding:6px 7px;border-radius:8px;cursor:pointer;
+  font-size:12.8px;transition:background .12s;
+}
+.opcion:hover{background:var(--linea-2)}
+.caja{
+  width:15px;height:15px;border-radius:4.5px;border:1.5px solid var(--linea);flex:0 0 auto;
+  display:grid;place-items:center;transition:all .14s;background:#fff;
+}
+.opcion.on .caja{background:var(--azul);border-color:var(--azul)}
+.opcion.on .caja svg{opacity:1;transform:scale(1)}
+.caja svg{opacity:0;transform:scale(.5);transition:all .14s;color:#fff}
+.punto-cat{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2.5px rgba(255,255,255,.9)}
+.opcion-txt{flex:1;line-height:1.3}
+.opcion-num{font-family:var(--mono);font-size:10.5px;color:var(--gris-2);font-weight:500}
+
+.interruptor{display:flex;align-items:center;justify-content:space-between;padding:6px 7px;border-radius:8px;cursor:pointer;font-size:12.8px}
+.interruptor:hover{background:var(--linea-2)}
+.palanca{width:32px;height:18px;border-radius:20px;background:var(--linea);position:relative;transition:background .18s;flex:0 0 auto}
+.palanca::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .18s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.interruptor.on .palanca{background:var(--azul)}
+.interruptor.on .palanca::after{transform:translateX(14px)}
+
+.riel-pie{padding:12px 16px;border-top:1px solid var(--linea);background:var(--papel);display:flex;gap:8px}
+
+/* ---------------------------- MAPA ---------------------------- */
+.lienzo{flex:1;position:relative;min-width:0;background:var(--basalto);overflow:hidden}
+#svgMapa{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#svgMapa.arrastrando{cursor:grabbing}
+.capa-marcas,.capa-rotulos{position:absolute;inset:0;pointer-events:none}
+.marca{
+  position:absolute;transform-origin:center;pointer-events:auto;cursor:pointer;
+  will-change:transform;
+}
+.pin{
+  width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50% 50% 50% 3px;
+  transform:rotate(45deg);display:grid;place-items:center;
+  border:2px solid rgba(255,255,255,.92);box-shadow:0 6px 14px -4px rgba(0,0,0,.65);
+  transition:transform .16s cubic-bezier(.34,1.56,.64,1);
+}
+.pin svg{transform:rotate(-45deg);color:#fff}
+.marca:hover .pin{transform:rotate(45deg) scale(1.22)}
+.marca.activa .pin{transform:rotate(45deg) scale(1.3);border-color:var(--cempa);z-index:5}
+.marca.pendiente .pin{border-style:dashed;border-color:var(--cempa)}
+
+.racimo{position:absolute;pointer-events:auto;cursor:pointer;transform-origin:center}
+.racimo svg{overflow:visible}
+.racimo text{font-family:var(--mono);font-weight:600;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.racimo:hover .anillo-ext{opacity:.9}
+
+.rotulo{
+  position:absolute;transform:translate(-50%,-50%);font-family:var(--mono);
+  font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.62);
+  text-shadow:0 1px 3px rgba(0,0,0,.9);white-space:nowrap;transition:opacity .25s;
+}
+.rotulo.grande{font-size:11px;color:rgba(255,255,255,.86);letter-spacing:.14em}
+
+.mapa-ctrl{position:absolute;right:16px;top:16px;display:flex;flex-direction:column;gap:8px;z-index:10}
+.ctrl-caja{background:rgba(255,255,255,.96);border-radius:11px;box-shadow:var(--sombra-alta);overflow:hidden;backdrop-filter:blur(8px)}
+.ctrl-caja button{width:36px;height:36px;display:grid;place-items:center;color:var(--tinta)}
+.ctrl-caja button:hover{background:var(--linea-2)}
+.ctrl-caja button+button{border-top:1px solid var(--linea)}
+
+.mapa-info{
+  position:absolute;left:16px;bottom:16px;z-index:10;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;max-width:calc(100% - 32px);
+}
+.tarjeta-oscura{
+  background:rgba(10,27,46,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);
+  border-radius:12px;padding:11px 13px;color:#fff;
+}
+.leyenda h5{font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:8px}
+.leyenda-fila{display:flex;align-items:center;gap:7px;font-size:11.5px;color:rgba(255,255,255,.9);padding:1.5px 0}
+.escala{display:flex;flex-direction:column;gap:4px;min-width:110px}
+.escala-barra{height:5px;border-radius:3px;background:linear-gradient(90deg,#fff 0 47%,transparent 47% 53%,#fff 53% 100%);opacity:.8;border-left:1px solid #fff;border-right:1px solid #fff}
+.escala span{font-family:var(--mono);font-size:9.5px;color:rgba(255,255,255,.7);letter-spacing:.06em}
+
+.migas{position:absolute;left:16px;top:16px;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.miga{
+  background:rgba(255,255,255,.95);border-radius:30px;padding:5px 12px;font-size:11.5px;font-weight:600;
+  box-shadow:var(--sombra-alta);display:flex;align-items:center;gap:6px;
+}
+.miga .n{font-family:var(--mono);color:var(--azul-700)}
+.miga-limpiar{background:var(--tezontle);color:#fff}
+
+.aviso-demo{
+  position:absolute;right:16px;bottom:16px;z-index:10;max-width:290px;font-size:11px;line-height:1.45;
+  color:rgba(255,255,255,.62);text-align:right;
+}
+.aviso-demo b{color:rgba(255,255,255,.85);font-weight:600}
+
+/* ---------------------------- FICHA ---------------------------- */
+.ficha{
+  width:var(--w-ficha);flex:0 0 auto;background:var(--blanco);border-left:1px solid var(--linea);
+  display:flex;flex-direction:column;min-height:0;
+  animation:entra .26s cubic-bezier(.22,1,.36,1);
+}
+@keyframes entra{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.ficha-portada{position:relative;height:112px;flex:0 0 auto;overflow:hidden}
+.ficha-portada .glifo{position:absolute;right:-14px;bottom:-24px;opacity:.16;color:#fff}
+.ficha-cerrar{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:rgba(10,27,46,.42);color:#fff;display:grid;place-items:center;z-index:2}
+.ficha-cerrar:hover{background:rgba(10,27,46,.7)}
+.ficha-portada .etiq{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;color:rgba(255,255,255,.9);background:rgba(10,27,46,.35);padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.25)}
+.ficha-cab{padding:14px 18px 0}
+.ficha-cab h2{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.ficha-cab .sub{color:var(--gris);font-size:12.5px;margin-top:3px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.insignias{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.insignia{
+  font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:20px;border:1px solid var(--linea);
+  color:var(--gris);display:inline-flex;align-items:center;gap:4px;background:var(--papel);
+}
+.insignia.azul{background:rgba(22,104,217,.09);color:var(--azul-700);border-color:rgba(22,104,217,.2)}
+.insignia.naranja{background:rgba(226,87,31,.1);color:var(--alerta);border-color:rgba(226,87,31,.22)}
+.insignia.verde{background:rgba(18,133,95,.1);color:var(--ok);border-color:rgba(18,133,95,.22)}
+.insignia.ambar{background:rgba(255,176,77,.16);color:#8A5200;border-color:rgba(255,176,77,.4)}
+
+.pestanas{display:flex;gap:2px;padding:12px 14px 0;border-bottom:1px solid var(--linea);margin-top:12px}
+.pestanas button{padding:8px 11px;font-size:12.5px;font-weight:600;color:var(--gris-2);border-bottom:2.5px solid transparent;border-radius:8px 8px 0 0}
+.pestanas button:hover{color:var(--tinta);background:var(--linea-2)}
+.pestanas button.on{color:var(--azul-700);border-bottom-color:var(--azul)}
+.ficha-scroll{flex:1;overflow-y:auto;padding:16px 18px 24px}
+.ficha-scroll::-webkit-scrollbar{width:8px}
+.ficha-scroll::-webkit-scrollbar-thumb{background:var(--linea);border-radius:8px;border:2px solid #fff}
+.ficha-pie{padding:11px 14px;border-top:1px solid var(--linea);background:var(--papel);display:flex;gap:8px}
+
+.bloque{margin-bottom:20px}
+.bloque h5{font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--gris-2);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.bloque p{font-size:13.2px;line-height:1.62;color:#2A3A4D}
+.dato{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--linea-2);font-size:12.8px;align-items:flex-start}
+.dato:last-child{border-bottom:none}
+.dato-k{width:104px;flex:0 0 auto;color:var(--gris-2);display:flex;align-items:center;gap:6px}
+.dato-v{flex:1;font-weight:500;word-break:break-word}
+.dato-v.privado{color:var(--gris-2);font-weight:400;font-style:italic;display:flex;align-items:center;gap:6px}
+.chip-vis{font-family:var(--mono);font-size:9px;letter-spacing:.06em;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:var(--linea-2);color:var(--gris-2);white-space:nowrap}
+
+.etiqs{display:flex;flex-wrap:wrap;gap:5px}
+.etiq-com{font-size:11.5px;padding:4px 9px;border-radius:20px;background:rgba(22,104,217,.08);color:var(--azul-700);font-weight:500;border:1px solid rgba(22,104,217,.14)}
+.etiq-nec{font-size:11.5px;padding:4px 9px;border-radius:20px;background:rgba(226,87,31,.08);color:var(--alerta);font-weight:500;border:1px solid rgba(226,87,31,.16)}
+
+.vinculo{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid var(--linea);border-radius:10px;margin-bottom:7px;cursor:pointer;transition:all .14s;background:#fff}
+.vinculo:hover{border-color:var(--azul);background:rgba(22,104,217,.03);transform:translateX(2px)}
+.vinculo-ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.vinculo-tx{flex:1;min-width:0}
+.vinculo-tx b{display:block;font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vinculo-tx small{color:var(--gris-2);font-size:11px}
+
+.linea-tiempo{position:relative;padding-left:22px}
+.linea-tiempo::before{content:'';position:absolute;left:5px;top:5px;bottom:5px;width:2px;background:linear-gradient(180deg,var(--azul),var(--tezontle));border-radius:2px;opacity:.35}
+.hito{position:relative;padding-bottom:16px}
+.hito::before{content:'';position:absolute;left:-21px;top:4px;width:8px;height:8px;border-radius:50%;background:#fff;border:2px solid var(--azul)}
+.hito.naranja::before{border-color:var(--tezontle)}
+.hito b{font-size:12.5px;font-weight:600;display:block}
+.hito small{font-family:var(--mono);font-size:10.5px;color:var(--gris-2)}
+.hito .cambio{margin-top:5px;font-size:12px;background:var(--papel);border:1px solid var(--linea);border-radius:8px;padding:7px 9px;line-height:1.5}
+.dif-mas{background:rgba(18,133,95,.12);color:#0B5C42;border-radius:3px;padding:0 3px}
+.dif-menos{background:rgba(180,35,24,.1);color:#8C2018;text-decoration:line-through;border-radius:3px;padding:0 3px}
+
+/* ---------------------------- VISTAS ---------------------------- */
+.vista{flex:1;overflow-y:auto;min-width:0;background:var(--papel)}
+.vista-int{max-width:1180px;margin:0 auto;padding:28px 30px 60px}
+.vista-cab{margin-bottom:22px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.vista-cab h1{font-size:25px;font-weight:800;letter-spacing:-.03em}
+.vista-cab p{color:var(--gris);font-size:13.5px;margin-top:5px;max-width:620px}
+.tarjeta{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r-l);box-shadow:var(--sombra)}
+.tarjeta-cab{padding:15px 18px;border-bottom:1px solid var(--linea-2);display:flex;align-items:center;gap:10px}
+.tarjeta-cab h3{font-size:14.5px;font-weight:700;flex:1}
+.tarjeta-cpo{padding:18px}
+
+.rejilla{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:repeat(2,1fr)}
+.kpi{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--r-l);padding:16px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad-suave)}
+.kpi b{font-family:var(--mono);font-size:27px;font-weight:600;letter-spacing:-.02em;display:block;line-height:1.1}
+.kpi small{display:block;color:var(--gris);font-size:12px;margin-top:3px}
+.kpi .delta{position:absolute;right:14px;top:16px;font-family:var(--mono);font-size:11px;color:var(--ok);display:flex;align-items:center;gap:3px}
+
+table{width:100%;border-collapse:collapse}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.11em;text-transform:uppercase;color:var(--gris-2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--linea);font-weight:600;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--linea-2);font-size:13px;vertical-align:middle}
+tbody tr{cursor:pointer;transition:background .12s}
+tbody tr:hover{background:rgba(22,104,217,.035)}
+.celda-nombre{display:flex;align-items:center;gap:10px}
+.celda-ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.celda-nombre b{font-weight:600;font-size:13px;display:block}
+.celda-nombre small{color:var(--gris-2);font-size:11px}
+
+.barra-dist{display:flex;flex-direction:column;gap:11px}
+.barra-fila{display:grid;grid-template-columns:150px 1fr 42px;align-items:center;gap:12px;font-size:12.5px}
+.barra-pista{height:9px;border-radius:6px;background:var(--linea-2);overflow:hidden}
+.barra-relleno{height:100%;border-radius:6px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+.barra-fila .num{font-family:var(--mono);font-size:12px;color:var(--gris);text-align:right}
+
+.fila-mod{display:flex;gap:14px;padding:16px;border:1px solid var(--linea);border-radius:var(--r-m);margin-bottom:12px;background:#fff;transition:box-shadow .16s}
+.fila-mod:hover{box-shadow:var(--sombra)}
+.fila-mod-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:0 0 auto}
+.fila-mod-cpo{flex:1;min-width:0}
+.fila-mod-cpo b{font-size:14px;font-weight:700;display:block}
+.fila-mod-cpo .meta{font-size:11.5px;color:var(--gris-2);font-family:var(--mono);margin-top:2px}
+.fila-mod-cpo p{font-size:12.5px;color:var(--gris);margin-top:7px;line-height:1.55}
+.fila-mod-acc{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.caja-dif{background:var(--papel);border:1px solid var(--linea);border-radius:10px;padding:11px;margin-top:10px;font-size:12.5px;line-height:1.7}
+.caja-dif .k{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-2);display:block}
+
+.bloque-api{background:var(--basalto);border-radius:var(--r-l);padding:16px 18px;overflow-x:auto}
+.bloque-api pre{font-family:var(--mono);font-size:12px;line-height:1.75;color:#C9D9EC}
+.bloque-api .verde{color:#7BD3A8}.bloque-api .naranja{color:var(--cempa)}.bloque-api .azul{color:var(--cielo)}.bloque-api .gris{color:#6B84A0}
+.ruta-api{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--linea);border-radius:10px;margin-bottom:8px;background:#fff}
+.metodo{font-family:var(--mono);font-size:10px;font-weight:600;padding:2.5px 7px;border-radius:5px;background:rgba(18,133,95,.12);color:var(--ok);letter-spacing:.05em}
+.ruta-api code{font-family:var(--mono);font-size:12.2px;flex:1;color:var(--tinta)}
+.ruta-api small{color:var(--gris-2);font-size:11.5px}
+
+.vacio{text-align:center;padding:56px 20px;color:var(--gris-2)}
+.vacio svg{margin:0 auto 14px;color:var(--linea)}
+.vacio b{display:block;font-size:15px;color:var(--tinta);margin-bottom:5px;font-weight:600}
+.vacio p{font-size:13px;max-width:340px;margin:0 auto}
+
+.cerrojo{max-width:440px;margin:70px auto;text-align:center;padding:34px;background:#fff;border:1px solid var(--linea);border-radius:var(--r-xl);box-shadow:var(--sombra)}
+.cerrojo-ic{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,rgba(22,104,217,.12),rgba(226,87,31,.14));display:grid;place-items:center;margin:0 auto 16px;color:var(--azul-700)}
+.cerrojo h3{font-size:18px;font-weight:700;margin-bottom:7px}
+.cerrojo p{color:var(--gris);font-size:13.2px;line-height:1.6;margin-bottom:18px}
+
+/* ---------------------------- MODAL / ASISTENTE ---------------------------- */
+.velo-modal{
+  position:fixed;inset:0;background:rgba(10,27,46,.56);backdrop-filter:blur(3px);z-index:60;
+  display:flex;align-items:center;justify-content:center;padding:24px;animation:aparece .2s ease;
+}
+@keyframes aparece{from{opacity:0}to{opacity:1}}
+.modal{
+  background:#fff;border-radius:var(--r-xl);width:100%;max-width:760px;max-height:92vh;
+  display:flex;flex-direction:column;box-shadow:var(--sombra-alta);overflow:hidden;
+  animation:sube .28s cubic-bezier(.22,1,.36,1);
+}
+.modal.angosto{max-width:520px}
+@keyframes sube{from{transform:translateY(18px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.modal-cab{padding:18px 22px;border-bottom:1px solid var(--linea);display:flex;align-items:center;gap:12px}
+.modal-cab h3{font-size:17px;font-weight:700;flex:1;letter-spacing:-.015em}
+.modal-cab p{font-size:12.5px;color:var(--gris);margin-top:2px}
+.modal-cpo{flex:1;overflow-y:auto;padding:22px}
+.modal-pie{padding:14px 22px;border-top:1px solid var(--linea);background:var(--papel);display:flex;align-items:center;gap:10px}
+
+.pasos{display:flex;gap:6px;padding:0 22px 16px}
+.paso{flex:1;display:flex;flex-direction:column;gap:6px}
+.paso .linea{height:3.5px;border-radius:3px;background:var(--linea);transition:background .3s}
+.paso.hecho .linea{background:var(--azul)}
+.paso.activo .linea{background:var(--grad-suave)}
+.paso small{font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--gris-2)}
+.paso.activo small{color:var(--azul-700);font-weight:600}
+
+.rejilla-tipo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt-tipo{
+  border:1.5px solid var(--linea);border-radius:var(--r-m);padding:14px 12px;text-align:left;
+  transition:all .16s;background:#fff;display:flex;flex-direction:column;gap:8px;height:100%;
+}
+.opt-tipo:hover{border-color:var(--azul);transform:translateY(-2px);box-shadow:var(--sombra)}
+.opt-tipo.on{border-color:var(--azul);background:rgba(22,104,217,.045);box-shadow:0 0 0 3px rgba(22,104,217,.1)}
+.opt-tipo-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff}
+.opt-tipo b{font-size:12.8px;font-weight:600;line-height:1.3}
+.opt-tipo small{font-size:11px;color:var(--gris-2);line-height:1.45}
+
+.fila-campos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.contador{font-family:var(--mono);font-size:10.5px;color:var(--gris-2);text-align:right;margin-top:4px}
+.pildoras{display:flex;flex-wrap:wrap;gap:6px}
+.pildora{padding:6px 11px;border-radius:20px;border:1.5px solid var(--linea);font-size:12px;transition:all .14s;background:#fff}
+.pildora:hover{border-color:var(--azul-700)}
+.pildora.on{background:var(--azul);border-color:var(--azul);color:#fff;font-weight:500}
+.pildora.on.naranja{background:var(--tezontle);border-color:var(--tezontle)}
+
+.mapa-mini{height:210px;border-radius:var(--r-m);overflow:hidden;position:relative;background:var(--basalto);border:1px solid var(--linea);cursor:crosshair}
+.mapa-mini svg{width:100%;height:100%}
+.mini-pin{position:absolute;transform:translate(-50%,-100%);pointer-events:none;color:var(--tezontle-2);filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+.mini-halo{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:rgba(226,87,31,.22);border:1.5px dashed rgba(255,176,77,.7);pointer-events:none}
+.mini-nota{position:absolute;left:10px;bottom:10px;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.75);background:rgba(10,27,46,.7);padding:4px 8px;border-radius:6px}
+
+.aviso{display:flex;gap:10px;padding:12px 13px;border-radius:var(--r-m);font-size:12.3px;line-height:1.55;align-items:flex-start}
+.aviso-azul{background:rgba(22,104,217,.06);border:1px solid rgba(22,104,217,.16);color:#123E77}
+.aviso-ambar{background:rgba(255,176,77,.12);border:1px solid rgba(255,176,77,.36);color:#7A4A00}
+.aviso b{font-weight:600}
+.aviso svg{flex:0 0 auto;margin-top:1px}
+
+.resumen{border:1px solid var(--linea);border-radius:var(--r-m);overflow:hidden}
+.resumen-fila{display:flex;gap:12px;padding:10px 13px;font-size:12.7px;border-bottom:1px solid var(--linea-2)}
+.resumen-fila:last-child{border-bottom:none}
+.resumen-fila span{width:130px;flex:0 0 auto;color:var(--gris-2)}
+.resumen-fila b{flex:1;font-weight:500}
+
+/* ---------------------------- AVISOS FLOTANTES ---------------------------- */
+#brindis{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.brindis{
+  display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:12px;background:var(--basalto);
+  color:#fff;font-size:13px;box-shadow:var(--sombra-alta);animation:brinda .3s cubic-bezier(.22,1,.36,1);max-width:440px;
+}
+@keyframes brinda{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+.brindis.exito{background:#0B5C42}
+.brindis.error{background:#8C2018}
+.brindis b{font-weight:600}
+
+/* ---------------------------- RESPONSIVO ---------------------------- */
+@media (max-width:1180px){ :root{--w-ficha:340px;--w-rail:250px} }
+@media (max-width:980px){
+  #acceso{grid-template-columns:1fr}
+  .acceso-arte{display:none}
+  .acceso-panel{padding:24px}
+  .busca{display:none}
+  .riel{position:absolute;left:0;top:0;bottom:0;z-index:30;box-shadow:var(--sombra-alta);transform:translateX(-100%);transition:transform .26s}
+  .riel.abierto{transform:none}
+  .ficha{position:absolute;right:0;top:0;bottom:0;z-index:31;width:min(400px,100%);box-shadow:var(--sombra-alta)}
+  .rejilla.g4{grid-template-columns:repeat(2,1fr)}
+  .rejilla.g3{grid-template-columns:1fr}
+  .nav button span.txt{display:none}
+  .rol-txt{display:none}
+}
+@media (max-width:640px){
+  .rejilla.g4,.rejilla.g2{grid-template-columns:1fr}
+  .fila-campos{grid-template-columns:1fr}
+  .rejilla-tipo{grid-template-columns:1fr}
+  .vista-int{padding:20px 16px 50px}
+  .marca-txt{display:none}
+  .velo-modal{padding:0;align-items:flex-end}
+  .modal{max-height:94vh;border-radius:var(--r-xl) var(--r-xl) 0 0}
+  .barra-fila{grid-template-columns:110px 1fr 34px}
+  .tabla-envoltura{overflow-x:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== PANTALLA DE ACCESO ==================== -->
+<div id="acceso">
+  <div class="acceso-arte">
+    <svg viewBox="0 0 900 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="gCurva" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#9FD0FF" stop-opacity=".85"/>
+          <stop offset="55%" stop-color="#FFFFFF" stop-opacity=".55"/>
+          <stop offset="100%" stop-color="#FFD9A8" stop-opacity=".85"/>
+        </linearGradient>
+      </defs>
+      <g id="curvasAcceso" fill="none" stroke="url(#gCurva)" stroke-width="1.1"></g>
+    </svg>
+    <div class="velo"></div>
+    <div class="acceso-marca">
+      <div class="marca-glifo" style="width:34px;height:34px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3)" data-ic="brujula"></div>
+      <div class="marca-txt">
+        <strong style="font-size:14px">Archipiélago Creativo</strong>
+        <span style="color:rgba(255,255,255,.65)">Cartografía participativa</span>
+      </div>
+    </div>
+    <div class="acceso-texto">
+      <p class="eyebrow" style="color:rgba(255,255,255,.7);margin-bottom:12px">Piloto territorial · Alcaldía Tlalpan, CDMX</p>
+      <h1>Quien hace cultura en Tlalpan<br><em>se pone en el mapa.</em></h1>
+      <p>Plataforma abierta de autorregistro y visualización del ecosistema creativo local: espacios, colectivos, creadores, instituciones e iniciativas — formales, híbridas y emergentes.</p>
+      <div class="acceso-cifras">
+        <div><span id="cifra1">0</span><small>fichas publicadas</small></div>
+        <div><span id="cifra2">0</span><small>pueblos y barrios</small></div>
+        <div><span id="cifra3">0</span><small>comunidades temáticas</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="acceso-panel">
+    <div class="acceso-caja">
+      <div class="marca-glifo" style="width:42px;height:42px;border-radius:13px" data-ic="brujula" data-ic-size="22"></div>
+      <h2>Entra a la demostración</h2>
+      <p>Prototipo de evaluación con datos simulados del Distrito Tlalpan. El acceso está restringido mientras se valida la taxonomía con el equipo.</p>
+
+      <div class="pista">
+        <span data-ic="llave" data-ic-size="16" style="color:var(--azul-700)"></span>
+        <div class="pista-txt">Contraseña de la demo: <b id="claveVista">Tlalpan2026!</b></div>
+        <button type="button" id="btnAutollenar">Usar</button>
+      </div>
+
+      <div class="campo">
+        <label for="correoAcceso">Correo <span class="ayuda">— opcional en la demo</span></label>
+        <input class="input" type="email" id="correoAcceso" placeholder="nombre@archipielago.mx" autocomplete="email">
+      </div>
+      <div class="campo">
+        <label for="claveAcceso">Contraseña</label>
+        <div class="input-clave">
+          <input type="password" id="claveAcceso" placeholder="Escribe la contraseña" autocomplete="current-password">
+          <button type="button" id="btnVerClave" aria-label="Mostrar contraseña" data-ic="ojo" data-ic-size="17"></button>
+        </div>
+        <div id="errorAcceso" class="acceso-error oculto"><span data-ic="alerta" data-ic-size="15"></span><span>La contraseña no coincide. Usa <b class="mono">Tlalpan2026!</b></span></div>
+      </div>
+
+      <button class="btn btn-p btn-bloque" id="btnEntrar" style="margin-top:6px">Entrar al mapa <span data-ic="flechaDer" data-ic-size="16"></span></button>
+      <div class="sep">o</div>
+      <button class="btn btn-f btn-bloque" id="btnGoogle"><span data-ic="globo" data-ic-size="17"></span> Continuar con Google</button>
+
+      <p class="acceso-pie">
+        Al entrar aceptas el aviso de privacidad. Los datos de contacto se tratan conforme a la <b>LGPDPPSO</b> y la información no sensible se publica bajo licencia <b>CC BY 4.0</b>.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APLICACIÓN ==================== -->
+<div id="app">
+  <header class="topbar">
+    <button class="btn-g oculto" id="btnRiel" style="padding:7px" aria-label="Filtros" data-ic="filtro"></button>
+    <div class="marca">
+      <div class="marca-glifo" data-ic="brujula" data-ic-size="17"></div>
+      <div class="marca-txt">
+        <strong>Cartografía Creativa</strong>
+        <span>Distrito Tlalpan</span>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav" aria-label="Secciones"></nav>
+
+    <div class="busca">
+      <span data-ic="lupa" data-ic-size="15" style="color:var(--gris-2)"></span>
+      <input type="search" id="buscaGlobal" placeholder="Buscar actor, disciplina, colonia…" aria-label="Buscar en el mapa">
+      <kbd>/</kbd>
+    </div>
+
+    <button class="btn btn-n btn-mini" id="btnRegistrar"><span data-ic="masCirculo" data-ic-size="16"></span> <span class="txt">Registrar ficha</span></button>
+
+    <button class="rol" id="btnRol" aria-label="Cambiar rol de la demostración">
+      <span class="rol-av" id="rolAvatar">UR</span>
+      <span class="rol-txt"><b id="rolNombre">Usuario registrado</b><small id="rolEtiq">rol de demo</small></span>
+      <span data-ic="chevronAbajo" data-ic-size="14" style="color:var(--gris-2)"></span>
+    </button>
+  </header>
+
+  <div class="cuerpo">
+    <!-- Riel de filtros -->
+    <aside class="riel" id="riel" aria-label="Capas y filtros">
+      <div class="riel-cab">
+        <h3><span data-ic="capas" data-ic-size="16" style="color:var(--azul)"></span> Capas y filtros</h3>
+        <button class="btn-g" id="btnCerrarRiel" style="padding:5px;display:none" data-ic="equis" data-ic-size="16"></button>
+      </div>
+      <div class="riel-scroll" id="rielScroll"></div>
+      <div class="riel-pie">
+        <button class="btn btn-f btn-mini" id="btnLimpiar" style="flex:1"><span data-ic="recargar" data-ic-size="14"></span> Restablecer</button>
+        <button class="btn btn-f btn-mini" id="btnEncuadre" title="Encuadrar el distrito" data-ic="maximizar" data-ic-size="15"></button>
+      </div>
+    </aside>
+
+    <!-- Vista: mapa -->
+    <main class="lienzo" id="lienzo">
+      <svg id="svgMapa" role="img" aria-label="Mapa esquemático del Distrito Tlalpan"></svg>
+      <div class="capa-rotulos" id="capaRotulos"></div>
+      <div class="capa-marcas" id="capaMarcas"></div>
+
+      <div class="migas" id="migas"></div>
+
+      <div class="mapa-ctrl">
+        <div class="ctrl-caja">
+          <button id="btnMas" aria-label="Acercar" data-ic="mas" data-ic-size="17"></button>
+          <button id="btnMenos" aria-label="Alejar" data-ic="menos" data-ic-size="17"></button>
+        </div>
+        <div class="ctrl-caja">
+          <button id="btnCentrar" aria-label="Centrar en Tlalpan" data-ic="mira" data-ic-size="17"></button>
+        </div>
+      </div>
+
+      <div class="mapa-info">
+        <div class="tarjeta-oscura leyenda" id="leyenda"></div>
+        <div class="tarjeta-oscura escala">
+          <div class="escala-barra"></div>
+          <span id="escalaTxt">5 km</span>
+        </div>
+      </div>
+
+      <p class="aviso-demo">
+        <b>Base cartográfica esquemática.</b> En producción: MapLibre + teselas vectoriales, geocodificación con Nominatim y capas oficiales de INEGI.
+      </p>
+    </main>
+
+    <!-- Vistas alternas -->
+    <section class="vista oculto" id="vistaDirectorio"></section>
+    <section class="vista oculto" id="vistaModeracion"></section>
+    <section class="vista oculto" id="vistaDatos"></section>
+
+    <!-- Ficha lateral -->
+    <aside id="ficha" class="oculto" aria-label="Ficha del actor"></aside>
+  </div>
+</div>
+
+<div id="modales"></div>
+<div id="brindis" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   CARTOGRAFÍA CREATIVA — DISTRITO TLALPAN
+   Prototipo de evaluación. Datos simulados.
+   ============================================================ */
+'use strict';
+
+/* ---------- 1. Iconografía vectorial (trazos, sin emojis) ---------- */
+const TRAZOS = {
+  brujula:'<circle cx="12" cy="12" r="9.5"/><path d="m16.3 7.7-2.9 6.6-6.6 2.9 2.9-6.6z"/>',
+  lupa:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+  filtro:'<path d="M22 3H2l8 9.5V19l4 2v-8.5z"/>',
+  capas:'<path d="m12 2 9 5-9 5-9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+  mapa:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  usuario:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  usuarios:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/>',
+  edificio:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4"/><path d="M8.5 6h.01M15.5 6h.01M8.5 10h.01M15.5 10h.01M8.5 14h.01M15.5 14h.01M12 6h.01M12 10h.01M12 14h.01"/>',
+  casa:'<path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  birrete:'<path d="M22 10 12 5 2 10l10 5z"/><path d="M6 12v5c0 1.6 2.7 3 6 3s6-1.4 6-3v-5"/>',
+  calendario:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  templo:'<path d="M3 22h18"/><path d="M6 18v-7M10 18v-7M14 18v-7M18 18v-7"/><path d="m12 2 9 6H3z"/>',
+  paleta:'<path d="M12 22a10 10 0 1 1 10-10c0 2-2 3-4 3h-2a3 3 0 0 0 0 6c0 .6-.4 1-1 1z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>',
+  musica:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+  libro:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  mascaras:'<path d="M12 4C8 4 5 5 5 5v6a7 7 0 0 0 14 0V5s-3-1-7-1z"/><path d="M9.5 11h.01M14.5 11h.01"/><path d="M9 14.5s1.2 1 3 1 3-1 3-1"/>',
+  destello:'<path d="m12 3 1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="m18.5 15 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>',
+  mas:'<path d="M12 5v14M5 12h14"/>',
+  menos:'<path d="M5 12h14"/>',
+  masCirculo:'<circle cx="12" cy="12" r="9.5"/><path d="M12 8v8M8 12h8"/>',
+  equis:'<path d="M18 6 6 18M6 6l12 12"/>',
+  palomita:'<path d="m20 6-11 11-5-5"/>',
+  palomitaCirculo:'<circle cx="12" cy="12" r="9.5"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+  equisCirculo:'<circle cx="12" cy="12" r="9.5"/><path d="m15 9-6 6M9 9l6 6"/>',
+  chevronAbajo:'<path d="m6 9 6 6 6-6"/>',
+  chevronDer:'<path d="m9 18 6-6-6-6"/>',
+  flechaDer:'<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+  flechaIzq:'<path d="M19 12H5"/><path d="m11 18-6-6 6-6"/>',
+  ojo:'<path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  ojoTachado:'<path d="M9.9 4.2A9.6 9.6 0 0 1 12 4c6.2 0 10 8 10 8a18 18 0 0 1-3 4.2"/><path d="M6.6 6.6A17.6 17.6 0 0 0 2 12s3.8 8 10 8a9.5 9.5 0 0 0 5.4-1.6"/><path d="m2 2 20 20"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  candado:'<rect x="3.5" y="11" width="17" height="10.5" rx="2"/><path d="M7.5 11V7a4.5 4.5 0 0 1 9 0v4"/>',
+  escudo:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+  lapiz:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  historial:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 1.8"/>',
+  enlace:'<path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1"/>',
+  bandera:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V4s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  descargar:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  base:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/>',
+  codigo:'<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+  llave:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-10.5 10.5"/><path d="m15.5 7.5 3 3L21.5 7.5l-3-3z"/>',
+  globo:'<circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19"/><path d="M12 2.5a14.5 14.5 0 0 1 0 19 14.5 14.5 0 0 1 0-19z"/>',
+  correo:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2.5 6.5 9.5 6 9.5-6"/>',
+  telefono:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.4 1.8.6 2.8.8a2 2 0 0 1 1.7 2z"/>',
+  reloj:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/>',
+  cartera:'<path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+  lista:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>',
+  tabla:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/>',
+  fusion:'<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/>',
+  mira:'<circle cx="12" cy="12" r="8.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/><circle cx="12" cy="12" r="2"/>',
+  recargar:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/>',
+  maximizar:'<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>',
+  alerta:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4.5M12 17.2h.01"/>',
+  info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 16.5V11M12 7.8h.01"/>',
+  imagen:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.8" cy="8.8" r="1.8"/><path d="m21 15.5-5-5L5 21"/>',
+  accesible:'<circle cx="12" cy="4" r="1.8"/><path d="m4.5 9 7.5 1 7.5-1"/><path d="m12 10-1 4h4l2 6"/><path d="m11 14-2 6"/>',
+  tendencia:'<path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>',
+  salir:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  mensaje:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  archivo:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
+  ajustes:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1.5 14h5M9.5 8h5M17.5 16h5"/>',
+  estrella:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  montana:'<path d="m8 3 4 8 5-5 5 15H2z"/>'
+};
+
+function ic(nombre, tam){
+  tam = tam || 18;
+  const d = TRAZOS[nombre] || TRAZOS.info;
+  return '<svg width="'+tam+'" height="'+tam+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+         'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+}
+function pintarIconos(raiz){
+  (raiz||document).querySelectorAll('[data-ic]').forEach(function(el){
+    el.innerHTML = ic(el.dataset.ic, parseInt(el.dataset.icSize||'18',10));
+    el.removeAttribute('data-ic');
+  });
+}
+const $ = function(s,r){ return (r||document).querySelector(s); };
+const $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+const esc = function(t){ return String(t==null?'':t).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+
+
+/* ---------- 2. Taxonomía (TdR, sección 4) ---------- */
+const CATEGORIAS = [
+  {id:'creador',   n:'Creadores individuales',      c:'#5AA9FF', ic:'usuario',   d:'Artistas, gestores, editores'},
+  {id:'colectivo', n:'Colectivos e iniciativas',    c:'#F97B2F', ic:'usuarios',  d:'Grupos autogestivos sin figura formal'},
+  {id:'espacio',   n:'Espacios e infraestructura',  c:'#1668D9', ic:'templo',    d:'Museos, foros, centros culturales'},
+  {id:'hibrido',   n:'Espacios híbridos',           c:'#E2571F', ic:'casa',      d:'Talleres, patios, espacios reconvertidos'},
+  {id:'academia',  n:'Instituciones y academia',    c:'#0B3B7A', ic:'birrete',   d:'Universidades, escuelas, instituciones'},
+  {id:'programa',  n:'Iniciativas y programas',     c:'#FFB04D', ic:'calendario',d:'Ferias, festivales, redes'}
+];
+const catPorId = {}; CATEGORIAS.forEach(function(c){ catPorId[c.id]=c; });
+
+const COMUNIDADES = [
+  {id:'visuales',   n:'Artes visuales y plásticas', ic:'paleta'},
+  {id:'escenicas',  n:'Artes escénicas',            ic:'mascaras'},
+  {id:'musica',     n:'Música',                     ic:'musica'},
+  {id:'literatura', n:'Literatura y oralidad',      ic:'libro'},
+  {id:'patrimonio', n:'Patrimonio y memoria',       ic:'templo'},
+  {id:'gestion',    n:'Gestión cultural',           ic:'ajustes'},
+  {id:'educacion',  n:'Educación y formación',      ic:'birrete'},
+  {id:'comunitaria',n:'Cultura comunitaria',        ic:'usuarios'}
+];
+const comPorId = {}; COMUNIDADES.forEach(function(c){ comPorId[c.id]=c; });
+
+const FORMALIDAD = [
+  {id:'formal',    n:'Formal',    c:'#0B3B7A'},
+  {id:'hibrido',   n:'Híbrido',   c:'#1668D9'},
+  {id:'emergente', n:'Emergente', c:'#E2571F'}
+];
+const VISIBILIDAD = {publico:'Público', registrados:'Solo usuarios registrados', oculto:'Oculto'};
+
+/* ---------- 3. Geografía esquemática del distrito ---------- */
+const LIMITE = [
+  [-99.1850,19.3055],[-99.1630,19.3090],[-99.1480,19.3000],[-99.1250,19.2985],
+  [-99.1180,19.2870],[-99.1150,19.2700],[-99.1090,19.2560],[-99.0990,19.2410],
+  [-99.0940,19.2230],[-99.1005,19.2060],[-99.1085,19.1890],[-99.1125,19.1700],
+  [-99.1185,19.1500],[-99.1285,19.1280],[-99.1405,19.1080],[-99.1525,19.0900],
+  [-99.1685,19.0780],[-99.1905,19.0720],[-99.2125,19.0780],[-99.2325,19.0920],
+  [-99.2485,19.1100],[-99.2625,19.1320],[-99.2765,19.1550],[-99.2885,19.1780],
+  [-99.2965,19.1980],[-99.2905,19.2180],[-99.2725,19.2320],[-99.2525,19.2420],
+  [-99.2385,19.2550],[-99.2305,19.2700],[-99.2165,19.2840],[-99.2005,19.2960]
+];
+/* Línea que separa suelo urbano de suelo de conservación (≈80% del distrito) */
+const DIVIDE = [
+  [-99.2305,19.2700],[-99.2180,19.2748],[-99.2040,19.2688],[-99.1900,19.2731],
+  [-99.1760,19.2658],[-99.1620,19.2709],[-99.1470,19.2646],[-99.1320,19.2694],[-99.1150,19.2700]
+];
+const SUELO_CONSERVACION = LIMITE.slice(5,30).concat(DIVIDE.slice(1,-1));
+const ZONA_URBANA = LIMITE.slice(0,6).concat(DIVIDE.slice(1,-1).reverse().slice()).concat(LIMITE.slice(29));
+
+const VIALIDADES = [
+  {n:'Calzada de Tlalpan / Carretera federal a Cuernavaca', v:[[-99.1520,19.3090],[-99.1590,19.2985],[-99.1650,19.2900],[-99.1655,19.2700],[-99.1690,19.2400],[-99.1665,19.1963],[-99.1620,19.1550],[-99.1613,19.1113]]},
+  {n:'Avenida Insurgentes Sur', v:[[-99.1810,19.3085],[-99.1795,19.3000],[-99.1740,19.2930],[-99.1670,19.2895]]},
+  {n:'Periférico Sur', v:[[-99.1300,19.3010],[-99.1620,19.3020],[-99.1830,19.3025],[-99.2010,19.2955]]},
+  {n:'Carretera Picacho-Ajusco', v:[[-99.1950,19.2975],[-99.2110,19.2760],[-99.2280,19.2500],[-99.2400,19.2350],[-99.2464,19.2265],[-99.2400,19.2117]]},
+  {n:'Camino a Xicalco', v:[[-99.1940,19.2730],[-99.2050,19.2600],[-99.2135,19.2493]]},
+  {n:'Camino a Topilejo', v:[[-99.1690,19.2200],[-99.1730,19.2050],[-99.1666,19.1963]]}
+];
+
+const LUGARES = [
+  {n:'Tlalpan Centro',       lon:-99.1660,lat:19.2890,g:1},
+  {n:'Villa Coapa',          lon:-99.1274,lat:19.2963,g:0},
+  {n:'Isidro Fabela',        lon:-99.1840,lat:19.3025,g:0},
+  {n:'Barrio La Fama',       lon:-99.1780,lat:19.2957,g:0},
+  {n:'Barrio Niño Jesús',    lon:-99.1704,lat:19.2925,g:0},
+  {n:'Fuentes Brotantes',    lon:-99.1890,lat:19.2860,g:0},
+  {n:'Pedregal de S. Nicolás',lon:-99.2069,lat:19.2856,g:0},
+  {n:'San Pedro Mártir',     lon:-99.1856,lat:19.2733,g:1},
+  {n:'Chimalcoyotl',         lon:-99.1912,lat:19.2725,g:0},
+  {n:'Bosques del Pedregal', lon:-99.2172,lat:19.2726,g:0},
+  {n:'San Andrés Totoltepec',lon:-99.1738,lat:19.2585,g:1},
+  {n:'San Miguel Xicalco',   lon:-99.2135,lat:19.2493,g:1},
+  {n:'La Magdalena Petlacalco',lon:-99.2200,lat:19.2224,g:1},
+  {n:'San Miguel Ajusco',    lon:-99.2464,lat:19.2265,g:1},
+  {n:'Santo Tomás Ajusco',   lon:-99.2400,lat:19.2117,g:1},
+  {n:'San Miguel Topilejo',  lon:-99.1666,lat:19.1963,g:1},
+  {n:'Parres el Guarda',     lon:-99.1613,lat:19.1113,g:1}
+];
+const CIMA_AJUSCO = {lon:-99.2590,lat:19.2040};
+
+/* ---------- 4. Fichas del ecosistema (datos simulados) ---------- */
+function F(o){
+  o.contacto = o.contacto || {};
+  o.vinculos = o.vinculos || [];
+  o.necesidades = o.necesidades || [];
+  o.estado = o.estado || 'publicado';
+  o.historial = o.historial || [];
+  o.especificos = o.especificos || {};
+  return o;
+}
+
+const FICHAS = [
+F({id:'TLP-0001',n:'Museo de Historia de Tlalpan — Casa Frissac',cat:'espacio',form:'formal',lon:-99.1666,lat:19.2894,col:'Tlalpan Centro',
+  dis:['Artes visuales','Patrimonio'],obra:'Exposiciones, conciertos de cámara, talleres',anio:1900,
+  desc:'Casona porfiriana convertida en centro cultural y museo de sitio. Programa exposiciones temporales, conciertos y talleres gratuitos para el público del centro histórico de Tlalpan.',
+  com:['patrimonio','visuales','gestion'],ing:'1–5 M MXN',
+  contacto:{correo:'casafrissac@cultura.cdmx.mx',tel:'55 5485 3000',web:'tlalpan.cdmx.gob.mx',vis:'publico'},
+  especificos:{aforo:'220 personas',acceso:'Público · gratuito',horario:'Mar a dom, 10:00–18:00',accesibilidad:'Rampa, baño accesible, sin señalética braille'},
+  necesidades:['Ofrece: sala de exposición','Busca: curaduría'],vinculos:['TLP-0004','TLP-0012'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-14',t:'Ficha creada a partir del inventario de infraestructura cultural.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-02',t:'Se actualizó el aforo verificado.',tipo:'edicion',dif:{campo:'Aforo',antes:'180 personas',ahora:'220 personas'}}]}),
+F({id:'TLP-0002',n:'Centro Cultural Ollin Yoliztli',cat:'espacio',form:'formal',lon:-99.1836,lat:19.3038,col:'Isidro Fabela',
+  dis:['Música','Danza','Formación'],obra:'Conciertos, ópera, formación musical',anio:1979,
+  desc:'Complejo cultural con la Sala Silvestre Revueltas, escuelas de música y danza. Es el principal nodo de formación artística del norte del distrito y sede de la orquesta filarmónica de la ciudad.',
+  com:['musica','educacion','escenicas'],ing:'Más de 5 M MXN',
+  contacto:{correo:'contacto@ollinyoliztli.cdmx.mx',tel:'55 5606 1140',web:'ollinyoliztli.cdmx.gob.mx',vis:'publico'},
+  especificos:{aforo:'1 200 personas',acceso:'Público · costo variable',horario:'Lun a sáb, 8:00–21:00',accesibilidad:'Accesible en silla de ruedas'},
+  necesidades:['Ofrece: salas de ensayo','Ofrece: residencias'],vinculos:['TLP-0011','TLP-0016'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-14',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0003',n:'Zona Arqueológica de Cuicuilco',cat:'espacio',form:'formal',lon:-99.1806,lat:19.3016,col:'Isidro Fabela',
+  dis:['Patrimonio','Arqueología'],obra:'Visitas guiadas, museo de sitio',anio:-800,
+  desc:'Basamento circular sepultado por la lava del Xitle. Además de la zona arqueológica opera un museo de sitio y un programa de visitas escolares que conecta con las escuelas del distrito.',
+  com:['patrimonio','educacion'],ing:'1–5 M MXN',
+  contacto:{correo:'cuicuilco@inah.gob.mx',tel:'55 5606 9758',web:'inah.gob.mx',vis:'publico'},
+  especificos:{aforo:'Sitio abierto',acceso:'Público · gratuito',horario:'Todos los días, 9:00–17:00',accesibilidad:'Senderos irregulares; acceso parcial'},
+  necesidades:['Busca: mediación comunitaria'],vinculos:['TLP-0004'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-15',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0004',n:'Escuela Nacional de Antropología e Historia',cat:'academia',form:'formal',lon:-99.1854,lat:19.3020,col:'Isidro Fabela',
+  dis:['Investigación','Patrimonio'],obra:'Formación, investigación, publicaciones',anio:1938,
+  desc:'Formación e investigación en antropología, etnología y arqueología. Vincula tesistas y servicio social con proyectos de memoria comunitaria en los pueblos originarios del distrito.',
+  com:['patrimonio','educacion','gestion'],ing:'Más de 5 M MXN',
+  contacto:{correo:'vinculacion@enah.edu.mx',tel:'55 5606 0197',web:'enah.edu.mx',vis:'publico'},
+  especificos:{programas:'Servicio social, prácticas de campo, seminario de patrimonio',vinculo:'Recibe 40 tesistas al año'},
+  necesidades:['Ofrece: acompañamiento metodológico','Busca: sitios de práctica'],vinculos:['TLP-0003','TLP-0014'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-15',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0005',n:'Capilla de las Capuchinas Sacramentarias',cat:'espacio',form:'formal',lon:-99.1621,lat:19.2879,col:'Tlalpan Centro',
+  dis:['Arquitectura','Patrimonio'],obra:'Visitas guiadas de arquitectura',anio:1955,
+  desc:'Obra de Luis Barragán y patrimonio moderno de la ciudad. Recibe visitas guiadas con cita previa y talleres de fotografía de arquitectura para grupos reducidos.',
+  com:['patrimonio','visuales'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'visitas@capuchinas.org',tel:'55 5573 0615',web:'',vis:'registrados'},
+  especificos:{aforo:'25 personas por visita',acceso:'Privado · con cita y costo',horario:'Lun a vie, 10:00–14:00',accesibilidad:'Acceso limitado: escalones sin rampa'},
+  necesidades:['Busca: difusión'],vinculos:['TLP-0001'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-18',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0006',n:'Foro Cultural El Tlacuache',cat:'hibrido',form:'hibrido',lon:-99.1712,lat:19.2931,col:'Barrio Niño Jesús',
+  dis:['Teatro','Música','Cine'],obra:'Temporadas de teatro, cineclub, conciertos',anio:2013,
+  desc:'Casa del barrio reconvertida en foro independiente. Programa teatro de pequeño formato, cineclub los jueves y una escuela sabatina de circo para niñas y niños del Niño Jesús.',
+  com:['escenicas','comunitaria','musica'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'hola@eltlacuacheforo.mx',tel:'55 2417 8890',web:'@eltlacuacheforo',vis:'publico'},
+  especificos:{aforo:'60 personas',acceso:'Público · cooperación voluntaria',horario:'Jue a dom, 17:00–23:00',accesibilidad:'Planta baja accesible; baño no adaptado'},
+  necesidades:['Busca: equipo de iluminación','Ofrece: foro en comodato'],vinculos:['TLP-0010','TLP-0018'],
+  historial:[{q:'Ana Lucía Prado (autorregistro)',f:'2026-03-01',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-03',t:'Registro aprobado y publicado.',tipo:'aprobacion'},
+             {q:'Ana Lucía Prado',f:'2026-04-11',t:'Se corrigió el horario de funciones.',tipo:'edicion',dif:{campo:'Horario',antes:'Vie a dom, 18:00–22:00',ahora:'Jue a dom, 17:00–23:00'}}]}),
+F({id:'TLP-0007',n:'Colectivo Escénico Tepetlica',cat:'colectivo',form:'emergente',lon:-99.1745,lat:19.2597,col:'San Andrés Totoltepec',
+  dis:['Teatro comunitario','Danza'],obra:'Puestas en escena en espacio público',anio:2018,
+  desc:'Nueve integrantes que montan teatro de calle sobre la memoria del pueblo. Ensayan en el atrio y presentan durante las fiestas patronales y el carnaval de San Andrés.',
+  com:['escenicas','comunitaria','patrimonio'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'tepetlica.colectivo@gmail.com',tel:'55 3390 4412',web:'@tepetlica',vis:'registrados'},
+  especificos:{integrantes:'9 integrantes',conformacion:'2018',figura:'Sin figura jurídica'},
+  necesidades:['Busca: espacio de ensayo techado','Ofrece: talleres de teatro'],vinculos:['TLP-0017','TLP-0006'],
+  historial:[{q:'Ricardo Nava (autorregistro)',f:'2026-03-08',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-09',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]}),
+F({id:'TLP-0008',n:'Banda Sinfónica Comunitaria del Ajusco',cat:'colectivo',form:'hibrido',lon:-99.2451,lat:19.2278,col:'San Miguel Ajusco',
+  dis:['Música','Formación'],obra:'Conciertos, enseñanza de alientos',anio:2009,
+  desc:'Cuarenta músicos de entre 9 y 71 años. Presta instrumentos, da clase gratuita los sábados en la casa de cultura del pueblo y toca en las fiestas de los cuatro pueblos del Ajusco.',
+  com:['musica','educacion','comunitaria'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'bandaajusco@gmail.com',tel:'55 1180 7734',web:'',vis:'publico'},
+  especificos:{integrantes:'42 integrantes',conformacion:'2009',figura:'Asociación civil en trámite'},
+  necesidades:['Busca: reparación de instrumentos','Busca: partituras'],vinculos:['TLP-0019','TLP-0002'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-22',t:'Ficha creada en taller territorial.',tipo:'alta'}]}),
+F({id:'TLP-0009',n:'Taller-vivienda Cerámica Xitle',cat:'hibrido',form:'hibrido',lon:-99.2128,lat:19.2501,col:'San Miguel Xicalco',
+  dis:['Cerámica','Artes visuales'],obra:'Piezas de barro, esmaltes, talleres',anio:2016,
+  desc:'Taller de alta temperatura en la casa de la familia Ríos. Produce vajilla de autor con arcillas de la zona e imparte un diplomado de torno abierto a la comunidad.',
+  com:['visuales','educacion','comunitaria'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'ceramicaxitle@gmail.com',tel:'55 4488 2019',web:'@ceramica.xitle',vis:'registrados'},
+  especificos:{aforo:'12 personas por taller',acceso:'Mixto · con cita',horario:'Mié a sáb, 10:00–18:00',accesibilidad:'Acceso por escalones'},
+  necesidades:['Ofrece: horno compartido','Busca: puntos de venta'],vinculos:['TLP-0021'],
+  historial:[{q:'Fernanda Ríos (autorregistro)',f:'2026-03-14',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-15',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]}),
+F({id:'TLP-0010',n:'Tianguis Cultural de Tlalpan',cat:'hibrido',form:'emergente',lon:-99.1648,lat:19.2903,col:'Tlalpan Centro',
+  dis:['Artes visuales','Editorial','Música'],obra:'Venta de arte y fanzines, tocadas',anio:2015,
+  desc:'Cada domingo, 60 puestos de arte gráfico, fanzine y música independiente ocupan una calle del centro. Se autoorganiza en asamblea y sostiene una caja de apoyo mutuo.',
+  com:['visuales','literatura','comunitaria'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'tianguisculturaltlalpan@gmail.com',tel:'',web:'@tianguistlalpan',vis:'publico'},
+  especificos:{aforo:'60 puestos',acceso:'Público · gratuito',horario:'Domingos, 11:00–19:00',accesibilidad:'Vía pública a nivel de banqueta'},
+  necesidades:['Busca: permisos de uso de vía','Ofrece: espacio de venta'],vinculos:['TLP-0006','TLP-0021'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-26',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0011',n:'Escuela de Música Vida y Movimiento',cat:'academia',form:'formal',lon:-99.1842,lat:19.3044,col:'Isidro Fabela',
+  dis:['Música','Formación'],obra:'Licenciatura y propedéutico musical',anio:1980,
+  desc:'Escuela pública de música con nivel propedéutico y licenciatura. Su bolsa de servicio social coloca estudiantes en proyectos musicales comunitarios del sur del distrito.',
+  com:['musica','educacion'],ing:'Más de 5 M MXN',
+  contacto:{correo:'escuela@ollinyoliztli.cdmx.mx',tel:'55 5606 1140',web:'',vis:'publico'},
+  especificos:{programas:'Propedéutico, licenciatura, cursos libres',vinculo:'Servicio social con colectivos del distrito'},
+  necesidades:['Ofrece: bolsa de servicio social'],vinculos:['TLP-0002','TLP-0008'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-16',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0012',n:'Fábrica de Hilados La Fama Montañesa',cat:'hibrido',form:'hibrido',lon:-99.1782,lat:19.2957,col:'Barrio La Fama',
+  dis:['Patrimonio industrial','Artes visuales'],obra:'Recorridos, residencias, archivo obrero',anio:1831,
+  desc:'Antigua fábrica textil del siglo XIX. Un grupo de vecinos y artistas mantiene el archivo obrero, ofrece recorridos de memoria y presta las naves para residencias de arte.',
+  com:['patrimonio','comunitaria','visuales'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'archivolafama@gmail.com',tel:'55 7788 1245',web:'',vis:'registrados'},
+  especificos:{aforo:'80 personas',acceso:'Mixto · con cita',horario:'Sáb y dom, 11:00–17:00',accesibilidad:'Piso irregular; acceso parcial'},
+  necesidades:['Busca: digitalización de archivo','Ofrece: nave para residencias'],vinculos:['TLP-0001','TLP-0022'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-02-27',t:'Ficha creada.',tipo:'alta'},
+             {q:'Vecinos de La Fama',f:'2026-04-02',t:'Se agregó el archivo obrero a la descripción.',tipo:'edicion',dif:{campo:'Descripción',antes:'Antigua fábrica textil del siglo XIX.',ahora:'Antigua fábrica textil del siglo XIX con archivo obrero abierto.'}}]}),
+F({id:'TLP-0013',n:'Biblioteca Comunitaria Parres',cat:'espacio',form:'hibrido',lon:-99.1620,lat:19.1128,col:'Parres el Guarda',
+  dis:['Literatura','Formación'],obra:'Préstamo de libros, círculos de lectura',anio:2019,
+  desc:'Única biblioteca del pueblo más alejado del distrito. Sostiene un acervo de 3 400 títulos con donaciones y organiza círculos de lectura en náhuatl y español.',
+  com:['literatura','comunitaria','educacion'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'bibliotecaparres@gmail.com',tel:'55 6621 0038',web:'',vis:'publico'},
+  especificos:{aforo:'30 personas',acceso:'Público · gratuito',horario:'Lun a vie, 14:00–19:00',accesibilidad:'Rampa de acceso'},
+  necesidades:['Busca: conexión a internet','Busca: acervo infantil'],vinculos:['TLP-0020'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-04',t:'Ficha creada en taller territorial.',tipo:'alta'}]}),
+F({id:'TLP-0014',n:'Carnaval de San Andrés Totoltepec',cat:'programa',form:'hibrido',lon:-99.1731,lat:19.2571,col:'San Andrés Totoltepec',
+  dis:['Danza','Música','Fiesta patronal'],obra:'Comparsas, cuadrillas, banda de viento',anio:1932,
+  desc:'Fiesta de comparsas con más de noventa años de continuidad. Se organiza por mayordomías, mueve a doce cuadrillas y sostiene talleres de vestuario durante todo el año.',
+  com:['patrimonio','comunitaria','musica'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'carnavaltotoltepec@gmail.com',tel:'',web:'@carnavaltotoltepec',vis:'publico'},
+  especificos:{programas:'Comparsas, talleres de vestuario, banda',vinculo:'12 cuadrillas participantes'},
+  necesidades:['Busca: registro audiovisual','Ofrece: escenario comunitario'],vinculos:['TLP-0007','TLP-0004'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-05',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0015',n:'Feria del Elote de San Miguel Ajusco',cat:'programa',form:'hibrido',lon:-99.2470,lat:19.2249,col:'San Miguel Ajusco',
+  dis:['Gastronomía','Música','Artesanía'],obra:'Feria anual, concurso, verbena',anio:1994,
+  desc:'Feria de septiembre que reúne productores de maíz, cocineras tradicionales y grupos musicales del Ajusco. Es el principal escaparate anual de la economía creativa del pueblo.',
+  com:['comunitaria','patrimonio','musica'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'feriadelelote.ajusco@gmail.com',tel:'55 2299 6610',web:'',vis:'publico'},
+  especificos:{programas:'Concurso de elote, verbena, tianguis artesanal',vinculo:'Coordinación con 3 pueblos'},
+  necesidades:['Busca: patrocinio de escenario'],vinculos:['TLP-0008'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-06',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0016',n:'Festival Xitle Sonoro',cat:'programa',form:'emergente',lon:-99.2388,lat:19.2131,col:'Santo Tomás Ajusco',
+  dis:['Música','Arte sonoro'],obra:'Festival de escucha y paisaje sonoro',anio:2021,
+  desc:'Festival itinerante de arte sonoro en el bosque. Programa caminatas de escucha, residencias de grabación de campo y conciertos con instrumentos construidos por la comunidad.',
+  com:['musica','comunitaria','educacion'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'xitlesonoro@protonmail.com',tel:'',web:'@xitlesonoro',vis:'registrados'},
+  especificos:{programas:'Caminatas de escucha, residencias, conciertos',vinculo:'Alianza con la banda del Ajusco'},
+  necesidades:['Busca: equipo de grabación','Ofrece: residencias'],vinculos:['TLP-0002','TLP-0008'],
+  historial:[{q:'Diego Manríquez (autorregistro)',f:'2026-03-19',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-20',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]}),
+F({id:'TLP-0017',n:'Marisol Aguirre Peña',cat:'creador',form:'emergente',lon:-99.1625,lat:19.2947,col:'Pueblo Quieto',
+  dis:['Muralismo','Gráfica'],obra:'Murales, serigrafía, cartel',anio:2011,
+  desc:'Muralista y grabadora. Ha pintado catorce muros comunitarios en el distrito y coordina brigadas de pintura con jóvenes de secundaria en San Pedro Mártir.',
+  com:['visuales','comunitaria','educacion'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'marisol.aguirre.mural@gmail.com',tel:'55 8890 1122',web:'@marisol.muros',vis:'oculto'},
+  especificos:{},
+  necesidades:['Ofrece: talleres de mural','Busca: muros y andamios'],vinculos:['TLP-0007','TLP-0021'],
+  historial:[{q:'Marisol Aguirre (autorregistro)',f:'2026-03-11',t:'Autorregistro enviado con ubicación aproximada.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-12',t:'Registro aprobado y publicado.',tipo:'aprobacion'}],
+  aprox:true}),
+F({id:'TLP-0018',n:'Ernesto Villaseñor Cruz',cat:'creador',form:'hibrido',lon:-99.1679,lat:19.1978,col:'San Miguel Topilejo',
+  dis:['Música tradicional','Laudería'],obra:'Sones, jaranas, talleres de laudería',anio:1998,
+  desc:'Músico tradicional y laudero. Construye jaranas y guitarras de son, enseña a doce aprendices y toca en fandangos comunitarios del sur del distrito.',
+  com:['musica','patrimonio','educacion'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'ernesto.laudero@gmail.com',tel:'55 3312 4498',web:'',vis:'registrados'},
+  especificos:{},
+  necesidades:['Ofrece: talleres de laudería','Busca: madera de cedro'],vinculos:['TLP-0008','TLP-0013'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-07',t:'Ficha creada en taller territorial.',tipo:'alta'}],
+  aprox:true}),
+F({id:'TLP-0019',n:'Citlali Ramírez Bonilla',cat:'creador',form:'formal',lon:-99.1688,lat:19.2872,col:'Tlalpan Centro',
+  dis:['Gestión cultural','Edición'],obra:'Proyectos editoriales, curaduría',anio:2009,
+  desc:'Gestora cultural y editora independiente. Acompaña a colectivos en convocatorias públicas y dirige un sello de libro de artista con seis títulos publicados.',
+  com:['gestion','literatura','visuales'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'citlali@caracolediciones.mx',tel:'55 2244 8877',web:'caracolediciones.mx',vis:'publico'},
+  especificos:{},
+  necesidades:['Ofrece: asesoría en convocatorias','Busca: distribución'],vinculos:['TLP-0021','TLP-0010'],
+  historial:[{q:'Citlali Ramírez (autorregistro)',f:'2026-03-16',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-17',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]}),
+F({id:'TLP-0020',n:'Red de Bibliotecas Comunitarias del Sur',cat:'programa',form:'hibrido',lon:-99.1668,lat:19.1950,col:'San Miguel Topilejo',
+  dis:['Literatura','Formación'],obra:'Acervo itinerante, formación de mediadores',anio:2020,
+  desc:'Red de siete bibliotecas comunitarias de los pueblos del sur. Comparte acervo itinerante, forma mediadores de lectura y sostiene una compra anual conjunta de libros.',
+  com:['literatura','comunitaria','educacion'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'redbibliotecassur@gmail.com',tel:'55 7712 3345',web:'',vis:'publico'},
+  especificos:{programas:'Acervo itinerante, formación de mediadores',vinculo:'7 bibliotecas asociadas'},
+  necesidades:['Busca: transporte de acervo','Ofrece: catálogo compartido'],vinculos:['TLP-0013','TLP-0018'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-10',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0021',n:'Cooperativa Editorial Cardo Santo',cat:'colectivo',form:'hibrido',lon:-99.2063,lat:19.2849,col:'Pedregal de San Nicolás',
+  dis:['Editorial','Gráfica'],obra:'Libros, fanzines, serigrafía',anio:2017,
+  desc:'Cooperativa de seis socias que edita poesía y crónica del sur de la ciudad. Imprime en taller propio de risografía y sostiene un taller mensual de encuadernación.',
+  com:['literatura','visuales','gestion'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'hola@cardosanto.mx',tel:'55 5566 7788',web:'cardosanto.mx',vis:'publico'},
+  especificos:{integrantes:'6 socias',conformacion:'2017',figura:'Sociedad cooperativa'},
+  necesidades:['Ofrece: impresión risográfica','Busca: puntos de venta'],vinculos:['TLP-0019','TLP-0010'],
+  historial:[{q:'Cardo Santo (autorregistro)',f:'2026-03-21',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-03-22',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]}),
+F({id:'TLP-0022',n:'Centro Comunitario Bosques del Pedregal',cat:'hibrido',form:'hibrido',lon:-99.2178,lat:19.2718,col:'Bosques del Pedregal',
+  dis:['Danza','Artes visuales','Formación'],obra:'Talleres, ensayos, huerto y mural',anio:2014,
+  desc:'Patio vecinal autoconstruido sobre roca volcánica. Da talleres gratuitos de danza folclórica y dibujo, y coordina el huerto y el mural comunitario de la colonia.',
+  com:['comunitaria','escenicas','visuales'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'ccbosquespedregal@gmail.com',tel:'55 4419 2277',web:'',vis:'publico'},
+  especificos:{aforo:'70 personas',acceso:'Público · gratuito',horario:'Sáb y dom, 9:00–15:00',accesibilidad:'Piso de roca; acceso parcial'},
+  necesidades:['Busca: techumbre','Busca: bocinas'],vinculos:['TLP-0012','TLP-0017'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-13',t:'Ficha creada en taller territorial.',tipo:'alta'}]}),
+F({id:'TLP-0023',n:'Cineclub Itinerante Parres',cat:'colectivo',form:'emergente',lon:-99.1598,lat:19.1102,col:'Parres el Guarda',
+  dis:['Cine','Formación'],obra:'Funciones al aire libre, cine-debate',anio:2022,
+  desc:'Cinco jóvenes proyectan cine mexicano en la explanada del pueblo una vez al mes. Cargan proyector y planta de luz a pie porque no hay transporte después de las 20:00.',
+  com:['comunitaria','educacion','visuales'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'cineclubparres@gmail.com',tel:'',web:'@cineparres',vis:'registrados'},
+  especificos:{integrantes:'5 integrantes',conformacion:'2022',figura:'Sin figura jurídica'},
+  necesidades:['Busca: proyector','Busca: derechos de exhibición'],vinculos:['TLP-0013'],
+  historial:[{q:'Cineclub Parres (autorregistro)',f:'2026-04-01',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-04-02',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]}),
+F({id:'TLP-0024',n:'Rodrigo Hinojosa Márquez',cat:'creador',form:'hibrido',lon:-99.1889,lat:19.2748,col:'Chimalcoyotl',
+  dis:['Danza contemporánea'],obra:'Coreografía, docencia, videodanza',anio:2014,
+  desc:'Coreógrafo y docente. Trabaja videodanza en el pedregal, imparte clase en dos centros comunitarios y busca espacios de ensayo con piso adecuado en el distrito.',
+  com:['escenicas','educacion','comunitaria'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'rhinojosa.danza@gmail.com',tel:'55 6633 9911',web:'@rhinojosa.danza',vis:'oculto'},
+  especificos:{},
+  necesidades:['Busca: piso de duela','Ofrece: clases de contemporáneo'],vinculos:['TLP-0022','TLP-0002'],
+  historial:[{q:'Rodrigo Hinojosa (autorregistro)',f:'2026-04-05',t:'Autorregistro enviado con ubicación aproximada.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-04-06',t:'Registro aprobado y publicado.',tipo:'aprobacion'}],
+  aprox:true}),
+F({id:'TLP-0025',n:'Casa de Cultura de San Miguel Topilejo',cat:'espacio',form:'formal',lon:-99.1651,lat:19.1971,col:'San Miguel Topilejo',
+  dis:['Formación','Música','Danza'],obra:'Talleres libres, presentaciones',anio:1996,
+  desc:'Casa de cultura pública con nueve talleres libres. Es el único espacio techado con equipo de audio del pueblo y presta salón a colectivos que lo solicitan.',
+  com:['educacion','comunitaria','musica'],ing:'500 mil – 1 M MXN',
+  contacto:{correo:'casaculturatopilejo@tlalpan.cdmx.gob.mx',tel:'55 5849 1120',web:'',vis:'publico'},
+  especificos:{aforo:'150 personas',acceso:'Público · gratuito',horario:'Lun a sáb, 9:00–18:00',accesibilidad:'Rampa y baño accesible'},
+  necesidades:['Ofrece: salón de usos múltiples','Busca: maestros de taller'],vinculos:['TLP-0018','TLP-0020'],
+  historial:[{q:'Equipo Archipiélago',f:'2026-03-02',t:'Ficha creada.',tipo:'alta'}]}),
+F({id:'TLP-0026',n:'Colectivo Textil Nahui Ollin',cat:'colectivo',form:'emergente',lon:-99.2416,lat:19.2098,col:'Santo Tomás Ajusco',
+  dis:['Textil','Artesanía'],obra:'Bordado, telar de cintura, talleres',anio:2020,
+  desc:'Catorce mujeres que recuperan el bordado del Ajusco. Venden en ferias, dan taller a niñas del pueblo y documentan puntadas con las abuelas de la comunidad.',
+  com:['visuales','patrimonio','comunitaria'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'nahuiollintextil@gmail.com',tel:'55 1122 6688',web:'@nahuiollin.textil',vis:'registrados'},
+  especificos:{integrantes:'14 integrantes',conformacion:'2020',figura:'Sin figura jurídica'},
+  necesidades:['Busca: telares','Ofrece: talleres de bordado'],vinculos:['TLP-0015','TLP-0009'],
+  historial:[{q:'Nahui Ollin (autorregistro)',f:'2026-04-08',t:'Autorregistro enviado.',tipo:'alta'},
+             {q:'M. Cordero (moderación)',f:'2026-04-09',t:'Registro aprobado y publicado.',tipo:'aprobacion'}]})
+];
+
+/* Registros en cola de moderación (TdR, sección 11) */
+const PENDIENTES = [
+F({id:'TLP-0027',n:'Foro Alterno La Bodeguita',cat:'hibrido',form:'emergente',lon:-99.1594,lat:19.2874,col:'Tlalpan Centro',
+  dis:['Teatro','Performance'],obra:'Teatro experimental, performance',anio:2024,
+  desc:'Bodega reconvertida en foro de veinte butacas. Programa teatro experimental de martes a jueves y presta el espacio a compañías jóvenes sin costo.',
+  com:['escenicas','comunitaria'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'labodeguitaforo@gmail.com',tel:'55 2020 4411',web:'@labodeguita.foro',vis:'publico'},
+  especificos:{aforo:'20 personas',acceso:'Público · cooperación',horario:'Mar a jue, 19:00–22:00',accesibilidad:'Un escalón de acceso'},
+  necesidades:['Busca: butacas'],estado:'pendiente',
+  historial:[{q:'Luis Ángel Cortés (autorregistro)',f:'2026-05-02',t:'Autorregistro enviado. Espera revisión.',tipo:'alta'}],
+  motivo:'Registro nuevo · sin verificar'}),
+F({id:'TLP-0028',n:'Casa Frissac Tlalpan',cat:'espacio',form:'formal',lon:-99.1663,lat:19.2891,col:'Tlalpan Centro',
+  dis:['Artes visuales'],obra:'Exposiciones',anio:1900,
+  desc:'Centro cultural en el centro de Tlalpan con exposiciones temporales y actividades para público general.',
+  com:['visuales','patrimonio'],ing:'1–5 M MXN',
+  contacto:{correo:'casafrissac@gmail.com',tel:'',web:'',vis:'publico'},
+  especificos:{aforo:'200 personas',acceso:'Público · gratuito',horario:'Mar a dom',accesibilidad:'Rampa'},
+  estado:'pendiente',
+  historial:[{q:'Visitante anónimo',f:'2026-05-04',t:'Autorregistro enviado.',tipo:'alta'}],
+  motivo:'Posible duplicado de TLP-0001',duplicadoDe:'TLP-0001'}),
+F({id:'TLP-0029',n:'Escuela de Circo Volantín',cat:'colectivo',form:'emergente',lon:-99.1802,lat:19.2688,col:'San Pedro Mártir',
+  dis:['Circo','Formación'],obra:'Clases de acrobacia y malabar',anio:2023,
+  desc:'Ocho instructores dan clase de acrobacia aérea y malabar en un predio prestado. Trabajan con ochenta niñas y niños de San Pedro Mártir en horario extraescolar.',
+  com:['escenicas','educacion','comunitaria'],ing:'Menos de 500 mil MXN',
+  contacto:{correo:'circovolantin@gmail.com',tel:'55 3344 5566',web:'@circo.volantin',vis:'registrados'},
+  especificos:{integrantes:'8 integrantes',conformacion:'2023',figura:'Sin figura jurídica'},
+  necesidades:['Busca: colchonetas','Busca: predio permanente'],estado:'pendiente',
+  historial:[{q:'Circo Volantín (autorregistro)',f:'2026-05-05',t:'Autorregistro enviado.',tipo:'alta'}],
+  motivo:'Registro nuevo · sin verificar'})
+];
+
+/* Ediciones sugeridas por la comunidad, en espera de revisión */
+const EDICIONES = [
+  {id:'ED-114',ficha:'TLP-0006',campo:'Aforo',antes:'60 personas',ahora:'75 personas',
+   quien:'Ana Lucía Prado',cuando:'2026-05-03',nota:'Se amplió la grada del foro en abril.'},
+  {id:'ED-115',ficha:'TLP-0013',campo:'Horario',antes:'Lun a vie, 14:00–19:00',ahora:'Lun a sáb, 12:00–19:00',
+   quien:'Vecina de Parres',cuando:'2026-05-04',nota:'Ahora abre también los sábados.'},
+  {id:'ED-116',ficha:'TLP-0010',campo:'Necesidades',antes:'Busca: permisos de uso de vía',ahora:'Busca: permisos de uso de vía; Busca: sanitarios portátiles',
+   quien:'Asamblea del tianguis',cuando:'2026-05-05',nota:'Acordado en asamblea del 1 de mayo.'}
+];
+
+/* Reportes comunitarios (TdR, sección 11) */
+const REPORTES = [
+  {id:'RP-042',ficha:'TLP-0005',tipo:'Dato erróneo',quien:'Usuario registrado',cuando:'2026-05-01',
+   nota:'El teléfono ya no corresponde a la oficina de visitas.'}
+];
+
+
+/* ---------- 5. Estado de la aplicación ---------- */
+const ROLES = [
+  {id:'visitante',n:'Visitante',ab:'VI',d:'Consulta el mapa y las fichas públicas.'},
+  {id:'usuario',  n:'Usuario registrado',ab:'UR',d:'Registra su ficha, la edita y sugiere cambios a otras.'},
+  {id:'moderador',n:'Moderador editorial',ab:'ME',d:'Aprueba registros, resuelve ediciones y fusiona duplicados.'},
+  {id:'admin',    n:'Administrador',ab:'AD',d:'Gestión técnica, taxonomía, permisos y respaldos.'}
+];
+const rolPorId = {}; ROLES.forEach(function(r){ rolPorId[r.id]=r; });
+
+const S = {
+  rol:'usuario',
+  vista:'mapa',
+  sel:null,
+  pestana:'ficha',
+  q:'',
+  cats:new Set(CATEGORIAS.map(function(c){return c.id;})),
+  coms:new Set(),
+  forms:new Set(),
+  capas:{limite:true,conservacion:true,vialidades:true,pueblos:true,curvas:true,racimos:true,pendientes:true},
+  vista_mapa:{cx:0,cy:0,upp:1},
+  fichas:FICHAS.slice(),
+  pendientes:PENDIENTES.slice(),
+  ediciones:EDICIONES.slice(),
+  reportes:REPORTES.slice()
+};
+
+/* ---------- 6. Proyección y geometría ---------- */
+const KX = 4000*Math.cos(19.2*Math.PI/180), KY = 4000;
+function px(lon){ return (lon+99.31)*KX; }
+function py(lat){ return (19.33-lat)*KY; }
+function ruta(pol,cerrar){
+  let d='';
+  pol.forEach(function(p,i){ d += (i?'L':'M')+px(p[0]).toFixed(1)+' '+py(p[1]).toFixed(1)+' '; });
+  return d + (cerrar===false?'':'Z');
+}
+const BBOX = (function(){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  LIMITE.forEach(function(p){
+    const x=px(p[0]), y=py(p[1]);
+    x0=Math.min(x0,x); x1=Math.max(x1,x); y0=Math.min(y0,y); y1=Math.max(y1,y);
+  });
+  return {x0:x0,y0:y0,x1:x1,y1:y1,cx:(x0+x1)/2,cy:(y0+y1)/2,w:x1-x0,h:y1-y0};
+})();
+
+let UPP_BASE = 1;
+function medirLienzo(){
+  const l = $('#lienzo');
+  return {w:l.clientWidth||900, h:l.clientHeight||600};
+}
+function encuadrar(anim){
+  const m = medirLienzo();
+  UPP_BASE = Math.max(BBOX.w/(m.w*0.86), BBOX.h/(m.h*0.88));
+  S.vista_mapa = {cx:BBOX.cx, cy:BBOX.cy, upp:UPP_BASE};
+  dibujarMapa();
+}
+function zNivel(){ return UPP_BASE / S.vista_mapa.upp; }
+
+function aPantalla(lon,lat){
+  const m = medirLienzo(), v = S.vista_mapa;
+  return {
+    x:(px(lon)-v.cx)/v.upp + m.w/2,
+    y:(py(lat)-v.cy)/v.upp + m.h/2
+  };
+}
+
+/* ---------- 7. Capas del mapa (SVG) ---------- */
+function curvasNivel(){
+  const cx=px(CIMA_AJUSCO.lon), cy=py(CIMA_AJUSCO.lat), out=[];
+  for(let i=1;i<=11;i++){
+    const r = 16 + i*20.5;
+    out.push('<ellipse cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" rx="'+(r*1.28).toFixed(1)+'" ry="'+r.toFixed(1)+
+             '" transform="rotate(-24 '+cx.toFixed(1)+' '+cy.toFixed(1)+')" opacity="'+(0.32-i*0.021).toFixed(3)+'"/>');
+  }
+  const cx2=px(-99.1400), cy2=py(19.1450);
+  for(let i=1;i<=6;i++){
+    const r = 14 + i*17;
+    out.push('<ellipse cx="'+cx2.toFixed(1)+'" cy="'+cy2.toFixed(1)+'" rx="'+r.toFixed(1)+'" ry="'+(r*1.22).toFixed(1)+
+             '" transform="rotate(18 '+cx2.toFixed(1)+' '+cy2.toFixed(1)+')" opacity="'+(0.24-i*0.028).toFixed(3)+'"/>');
+  }
+  return out.join('');
+}
+
+function svgBase(){
+  const anillos = LUGARES.map(function(l){
+    return '<circle cx="'+px(l.lon).toFixed(1)+'" cy="'+py(l.lat).toFixed(1)+'" r="'+(l.g?26:17)+'"/>';
+  }).join('');
+  const vias = VIALIDADES.map(function(v){
+    return '<path d="'+ruta(v.v,false)+'"/>';
+  }).join('');
+
+  return ''+
+  '<defs>'+
+    '<linearGradient id="gTerr" x1="0" y1="0" x2="0.6" y2="1">'+
+      '<stop offset="0%" stop-color="#1B4470"/><stop offset="58%" stop-color="#143355"/><stop offset="100%" stop-color="#0E2440"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="gUrb" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0%" stop-color="#2E6BA8" stop-opacity=".55"/><stop offset="100%" stop-color="#1D4F86" stop-opacity=".35"/>'+
+    '</linearGradient>'+
+    '<linearGradient id="gCons" x1="0" y1="0" x2="0.4" y2="1">'+
+      '<stop offset="0%" stop-color="#0F3B57" stop-opacity=".85"/><stop offset="100%" stop-color="#0B2A42" stop-opacity=".9"/>'+
+    '</linearGradient>'+
+    '<clipPath id="clipTerr"><path d="'+ruta(LIMITE)+'"/></clipPath>'+
+    '<filter id="brillo" x="-60%" y="-60%" width="220%" height="220%">'+
+      '<feGaussianBlur stdDeviation="10" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>'+
+    '</filter>'+
+  '</defs>'+
+  '<g id="gTodo">'+
+    '<path d="'+ruta(LIMITE)+'" fill="url(#gTerr)"/>'+
+    '<g clip-path="url(#clipTerr)">'+
+      '<g id="capaConservacion"><path d="'+ruta(SUELO_CONSERVACION)+'" fill="url(#gCons)"/>'+
+        '<path d="'+ruta(DIVIDE,false)+'" fill="none" stroke="#FFB04D" stroke-opacity=".45" stroke-width="1.3" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/></g>'+
+      '<path d="'+ruta(ZONA_URBANA)+'" fill="url(#gUrb)"/>'+
+      '<g id="capaCurvas" fill="none" stroke="#7FC4E8" stroke-width="1" vector-effect="non-scaling-stroke">'+curvasNivel()+'</g>'+
+      '<g id="capaVialidades" fill="none" stroke="#8FB6DC" stroke-width="1.4" stroke-opacity=".5" vector-effect="non-scaling-stroke" stroke-linecap="round">'+vias+'</g>'+
+      '<g id="capaPueblos" fill="none" stroke="#FFB04D" stroke-width="1" stroke-opacity=".38" stroke-dasharray="3 3.5" vector-effect="non-scaling-stroke">'+anillos+'</g>'+
+    '</g>'+
+    '<path id="capaLimite" d="'+ruta(LIMITE)+'" fill="none" stroke="#9DC7F0" stroke-width="1.6" stroke-opacity=".75" vector-effect="non-scaling-stroke"/>'+
+  '</g>';
+}
+
+/* ---------- 8. Fichas visibles según filtros ---------- */
+function visibles(){
+  const q = S.q.trim().toLowerCase();
+  let base = S.fichas.slice();
+  if(S.capas.pendientes && (S.rol==='moderador'||S.rol==='admin')) base = base.concat(S.pendientes);
+  return base.filter(function(f){
+    if(!S.cats.has(f.cat)) return false;
+    if(S.coms.size && !f.com.some(function(c){ return S.coms.has(c); })) return false;
+    if(S.forms.size && !S.forms.has(f.form)) return false;
+    if(q){
+      const heno = (f.n+' '+f.col+' '+f.dis.join(' ')+' '+f.desc+' '+f.obra+' '+f.id).toLowerCase();
+      if(heno.indexOf(q)<0) return false;
+    }
+    return true;
+  });
+}
+
+/* ---------- 9. Dibujo de marcas y agrupamiento ---------- */
+function dibujarMapa(){
+  const svg = $('#svgMapa');
+  const m = medirLienzo(), v = S.vista_mapa;
+  const w = m.w*v.upp, h = m.h*v.upp;
+  svg.setAttribute('viewBox', (v.cx-w/2)+' '+(v.cy-h/2)+' '+w+' '+h);
+  if(!svg.dataset.listo){ svg.innerHTML = svgBase(); svg.dataset.listo='1'; }
+
+  $('#capaConservacion').style.display = S.capas.conservacion?'':'none';
+  $('#capaVialidades').style.display   = S.capas.vialidades?'':'none';
+  $('#capaPueblos').style.display      = S.capas.pueblos?'':'none';
+  $('#capaCurvas').style.display       = S.capas.curvas?'':'none';
+  $('#capaLimite').style.display       = S.capas.limite?'':'none';
+
+  dibujarRotulos();
+  dibujarMarcas();
+  actualizarEscala();
+  dibujarMigas();
+}
+
+function dibujarRotulos(){
+  const z = zNivel(), cont = $('#capaRotulos');
+  const m = medirLienzo();
+  let html='';
+  LUGARES.forEach(function(l){
+    if(!S.capas.pueblos) return;
+    if(!l.g && z < 2.1) return;
+    const p = aPantalla(l.lon,l.lat);
+    if(p.x<-60||p.x>m.w+60||p.y<-30||p.y>m.h+30) return;
+    html += '<div class="rotulo'+(l.g?' grande':'')+'" style="left:'+p.x.toFixed(0)+'px;top:'+(p.y-26).toFixed(0)+'px">'+esc(l.n)+'</div>';
+  });
+  cont.innerHTML = html;
+}
+
+function dibujarMarcas(){
+  const cont = $('#capaMarcas'), m = medirLienzo();
+  const lista = visibles().map(function(f){
+    const p = aPantalla(f.lon,f.lat);
+    return {f:f,x:p.x,y:p.y};
+  }).filter(function(o){ return o.x>-70 && o.x<m.w+70 && o.y>-70 && o.y<m.h+70; });
+
+  let html = '';
+  if(S.capas.racimos){
+    const celda = 74, rejilla = {};
+    lista.forEach(function(o){
+      const k = Math.floor(o.x/celda)+':'+Math.floor(o.y/celda);
+      (rejilla[k] = rejilla[k] || []).push(o);
+    });
+    Object.keys(rejilla).forEach(function(k){
+      const g = rejilla[k];
+      if(g.length===1){ html += marcaHTML(g[0]); return; }
+      const cx = g.reduce(function(a,o){return a+o.x;},0)/g.length;
+      const cy = g.reduce(function(a,o){return a+o.y;},0)/g.length;
+      html += racimoHTML(cx,cy,g);
+    });
+  } else {
+    lista.forEach(function(o){ html += marcaHTML(o); });
+  }
+  cont.innerHTML = html;
+
+  $$('.marca',cont).forEach(function(el){
+    el.addEventListener('click',function(e){ e.stopPropagation(); abrirFicha(el.dataset.id); });
+  });
+  $$('.racimo',cont).forEach(function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      acercarA(parseFloat(el.dataset.cx), parseFloat(el.dataset.cy), 2.1);
+    });
+  });
+}
+
+function marcaHTML(o){
+  const c = catPorId[o.f.cat];
+  const act = S.sel===o.f.id ? ' activa' : '';
+  const pen = o.f.estado==='pendiente' ? ' pendiente' : '';
+  return '<div class="marca'+act+pen+'" data-id="'+o.f.id+'" title="'+esc(o.f.n)+'" '+
+         'style="left:'+o.x.toFixed(1)+'px;top:'+o.y.toFixed(1)+'px" role="button" tabindex="0">'+
+         '<div class="pin" style="background:'+c.c+'">'+ic(c.ic,12)+'</div></div>';
+}
+
+/* Rosetas de curva de nivel: cada anillo codifica magnitud */
+function racimoHTML(cx,cy,g){
+  const cuenta = {};
+  g.forEach(function(o){ cuenta[o.f.cat]=(cuenta[o.f.cat]||0)+1; });
+  let dom = g[0].f.cat, max = 0;
+  Object.keys(cuenta).forEach(function(k){ if(cuenta[k]>max){ max=cuenta[k]; dom=k; } });
+  const color = catPorId[dom].c;
+  const n = g.length;
+  const r = 13 + Math.min(11, Math.sqrt(n)*3.4);
+  const anillos = Math.min(4, 1+Math.floor(n/3));
+  let aros='';
+  for(let i=1;i<=anillos;i++){
+    aros += '<circle class="anillo-ext" cx="0" cy="0" r="'+(r+i*4.6).toFixed(1)+'" fill="none" stroke="'+color+
+            '" stroke-width="1.15" opacity="'+(0.5-i*0.09).toFixed(2)+'"/>';
+  }
+  const tam = (r+anillos*4.6+4)*2;
+  return '<div class="racimo" data-cx="'+cx.toFixed(1)+'" data-cy="'+cy.toFixed(1)+'" role="button" tabindex="0" '+
+         'title="'+n+' registros — clic para acercar" style="left:'+(cx-tam/2).toFixed(1)+'px;top:'+(cy-tam/2).toFixed(1)+'px;width:'+tam+'px;height:'+tam+'px">'+
+         '<svg width="'+tam+'" height="'+tam+'" viewBox="'+(-tam/2)+' '+(-tam/2)+' '+tam+' '+tam+'">'+
+           aros+
+           '<circle cx="0" cy="0" r="'+r.toFixed(1)+'" fill="'+color+'" fill-opacity=".93" stroke="rgba(255,255,255,.9)" stroke-width="1.6"/>'+
+           '<text x="0" y="0.5" font-size="'+(n>99?10:12)+'">'+n+'</text>'+
+         '</svg></div>';
+}
+
+function actualizarEscala(){
+  const upp = S.vista_mapa.upp;
+  const kmPorUnidad = 1/ (KY/111.0);
+  const objetivo = 96;
+  let km = objetivo*upp*kmPorUnidad;
+  const pasos=[0.1,0.25,0.5,1,2,5,10,20];
+  let el = pasos[pasos.length-1];
+  for(let i=0;i<pasos.length;i++){ if(km<=pasos[i]){ el=pasos[i]; break; } }
+  const anchoPx = el/kmPorUnidad/upp;
+  const barra = $('.escala-barra');
+  if(barra) barra.style.width = Math.max(50,Math.min(150,anchoPx)).toFixed(0)+'px';
+  $('#escalaTxt').textContent = (el<1? (el*1000)+' m' : el+' km') + '  ·  z'+zNivel().toFixed(1);
+}
+
+/* ---------- 10. Navegación del mapa ---------- */
+function acercarA(sx,sy,factor){
+  const m = medirLienzo(), v = S.vista_mapa;
+  const mundoX = (sx - m.w/2)*v.upp + v.cx;
+  const mundoY = (sy - m.h/2)*v.upp + v.cy;
+  v.cx = mundoX; v.cy = mundoY;
+  v.upp = Math.max(UPP_BASE/48, v.upp/factor);
+  dibujarMapa();
+}
+function volarA(lon,lat,z){
+  const v = S.vista_mapa;
+  v.cx = px(lon); v.cy = py(lat);
+  v.upp = UPP_BASE/(z||7);
+  dibujarMapa();
+}
+function zoom(factor,sx,sy){
+  const m = medirLienzo(), v = S.vista_mapa;
+  const cxp = (sx==null? m.w/2 : sx), cyp = (sy==null? m.h/2 : sy);
+  const mundoX = (cxp - m.w/2)*v.upp + v.cx;
+  const mundoY = (cyp - m.h/2)*v.upp + v.cy;
+  const nuevo = Math.min(UPP_BASE*1.6, Math.max(UPP_BASE/48, v.upp/factor));
+  v.cx = mundoX - (cxp - m.w/2)*nuevo;
+  v.cy = mundoY - (cyp - m.h/2)*nuevo;
+  v.upp = nuevo;
+  dibujarMapa();
+}
+
+
+/* ---------- 11. Barra de navegación ---------- */
+const VISTAS = [
+  {id:'mapa',       n:'Mapa',          ic:'mapa'},
+  {id:'directorio', n:'Directorio',    ic:'lista'},
+  {id:'moderacion', n:'Moderación',    ic:'escudo', roles:['moderador','admin']},
+  {id:'datos',      n:'Datos y API',   ic:'base'}
+];
+
+function dibujarNav(){
+  $('#nav').innerHTML = VISTAS.map(function(v){
+    const trabado = v.roles && v.roles.indexOf(S.rol)<0;
+    const pend = v.id==='moderacion' ? (S.pendientes.length + S.ediciones.length + S.reportes.length) : 0;
+    return '<button data-vista="'+v.id+'" class="'+(S.vista===v.id?'on':'')+(trabado?' trabado':'')+'">'+
+      ic(trabado?'candado':v.ic,15)+'<span class="txt">'+v.n+'</span>'+
+      (pend&&!trabado?'<span class="conteo">'+pend+'</span>':'')+'</button>';
+  }).join('');
+  $$('#nav button').forEach(function(b){
+    b.addEventListener('click',function(){ irA(b.dataset.vista); });
+  });
+}
+
+function irA(id){
+  const v = VISTAS.filter(function(x){return x.id===id;})[0];
+  if(!v) return;
+  if(v.roles && v.roles.indexOf(S.rol)<0){
+    S.vista = id; // se muestra el cerrojo explicativo
+  } else {
+    S.vista = id;
+  }
+  $('#lienzo').classList.toggle('oculto', id!=='mapa');
+  $('#riel').classList.toggle('oculto', id!=='mapa');
+  ['directorio','moderacion','datos'].forEach(function(k){
+    $('#vista'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('oculto', id!==k);
+  });
+  if(id!=='mapa') cerrarFicha();
+  dibujarNav();
+  if(id==='directorio') dibujarDirectorio();
+  if(id==='moderacion') dibujarModeracion();
+  if(id==='datos') dibujarDatos();
+  if(id==='mapa') dibujarMapa();
+}
+
+/* ---------- 12. Riel de filtros ---------- */
+function conteoPorCat(id){
+  return S.fichas.filter(function(f){ return f.cat===id; }).length;
+}
+function grupo(titulo,cuerpo,abierto){
+  return '<div class="grupo'+(abierto===false?' plegado':'')+'">'+
+    '<div class="grupo-cab" role="button" tabindex="0"><h4>'+titulo+'</h4><span class="flecha">'+ic('chevronAbajo',15)+'</span></div>'+
+    '<div class="grupo-cuerpo">'+cuerpo+'</div></div>';
+}
+
+function dibujarRiel(){
+  const cats = CATEGORIAS.map(function(c){
+    return '<div class="opcion '+(S.cats.has(c.id)?'on':'')+'" data-cat="'+c.id+'" role="checkbox" tabindex="0" aria-checked="'+S.cats.has(c.id)+'">'+
+      '<span class="caja">'+ic('palomita',11)+'</span>'+
+      '<span class="punto-cat" style="background:'+c.c+'"></span>'+
+      '<span class="opcion-txt">'+c.n+'</span>'+
+      '<span class="opcion-num">'+conteoPorCat(c.id)+'</span></div>';
+  }).join('');
+
+  const coms = COMUNIDADES.map(function(c){
+    const n = S.fichas.filter(function(f){ return f.com.indexOf(c.id)>=0; }).length;
+    return '<div class="opcion '+(S.coms.has(c.id)?'on':'')+'" data-com="'+c.id+'" role="checkbox" tabindex="0" aria-checked="'+S.coms.has(c.id)+'">'+
+      '<span class="caja">'+ic('palomita',11)+'</span>'+
+      '<span style="color:var(--gris-2);display:flex">'+ic(c.ic,14)+'</span>'+
+      '<span class="opcion-txt">'+c.n+'</span>'+
+      '<span class="opcion-num">'+n+'</span></div>';
+  }).join('');
+
+  const forms = FORMALIDAD.map(function(f){
+    const n = S.fichas.filter(function(x){ return x.form===f.id; }).length;
+    return '<div class="opcion '+(S.forms.has(f.id)?'on':'')+'" data-form="'+f.id+'" role="checkbox" tabindex="0" aria-checked="'+S.forms.has(f.id)+'">'+
+      '<span class="caja">'+ic('palomita',11)+'</span>'+
+      '<span class="punto-cat" style="background:'+f.c+'"></span>'+
+      '<span class="opcion-txt">'+f.n+'</span>'+
+      '<span class="opcion-num">'+n+'</span></div>';
+  }).join('');
+
+  const capas = [
+    ['limite','Límite del distrito'],
+    ['conservacion','Suelo de conservación'],
+    ['pueblos','Pueblos y barrios originarios'],
+    ['vialidades','Vialidades primarias'],
+    ['curvas','Curvas de nivel'],
+    ['racimos','Agrupar registros cercanos']
+  ].map(function(c){
+    return '<div class="interruptor '+(S.capas[c[0]]?'on':'')+'" data-capa="'+c[0]+'" role="switch" tabindex="0" aria-checked="'+S.capas[c[0]]+'">'+
+      '<span>'+c[1]+'</span><span class="palanca"></span></div>';
+  }).join('');
+
+  let extra = '';
+  if(S.rol==='moderador'||S.rol==='admin'){
+    extra = grupo('Revisión', '<div class="interruptor '+(S.capas.pendientes?'on':'')+'" data-capa="pendientes" role="switch" tabindex="0">'+
+      '<span>Mostrar registros en cola <b class="mono" style="color:var(--tezontle)">'+S.pendientes.length+'</b></span><span class="palanca"></span></div>');
+  }
+
+  $('#rielScroll').innerHTML =
+    grupo('Tipo de actor', cats) +
+    grupo('Comunidad temática', coms) +
+    grupo('Nivel de formalidad', forms) +
+    grupo('Capas del mapa', capas) +
+    extra;
+
+  $$('#rielScroll .grupo-cab').forEach(function(g){
+    g.addEventListener('click',function(){ g.parentElement.classList.toggle('plegado'); });
+    g.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); g.click(); } });
+  });
+  const alterna = function(sel,attr,conj){
+    $$(sel).forEach(function(el){
+      const act = function(){
+        const k = el.dataset[attr];
+        if(conj.has(k)) conj.delete(k); else conj.add(k);
+        dibujarRiel(); dibujarMapa(); dibujarLeyenda();
+      };
+      el.addEventListener('click',act);
+      el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+    });
+  };
+  alterna('#rielScroll [data-cat]','cat',S.cats);
+  alterna('#rielScroll [data-com]','com',S.coms);
+  alterna('#rielScroll [data-form]','form',S.forms);
+  $$('#rielScroll [data-capa]').forEach(function(el){
+    const act = function(){ S.capas[el.dataset.capa] = !S.capas[el.dataset.capa]; dibujarRiel(); dibujarMapa(); };
+    el.addEventListener('click',act);
+    el.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(); } });
+  });
+}
+
+function dibujarLeyenda(){
+  const usadas = CATEGORIAS.filter(function(c){ return S.cats.has(c.id); });
+  $('#leyenda').innerHTML = '<h5>Tipo de actor</h5>' + usadas.map(function(c){
+    return '<div class="leyenda-fila"><span class="punto-cat" style="background:'+c.c+';box-shadow:none"></span>'+c.n+'</div>';
+  }).join('') + (S.capas.racimos?'<div class="leyenda-fila" style="margin-top:7px;padding-top:7px;border-top:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6)">Los anillos indican cuántos registros agrupa el punto</div>':'');
+}
+
+function dibujarMigas(){
+  const n = visibles().length, total = S.fichas.length;
+  let html = '<span class="miga">'+ic('pin',13)+'<span class="n">'+n+'</span> de '+total+' registros</span>';
+  if(S.coms.size) html += '<span class="miga">'+ic('destello',13)+Array.from(S.coms).map(function(c){return comPorId[c].n;}).join(' · ')+'</span>';
+  if(S.forms.size) html += '<span class="miga">'+ic('escudo',13)+Array.from(S.forms).map(function(f){return f;}).join(' · ')+'</span>';
+  if(S.q) html += '<span class="miga">'+ic('lupa',13)+'“'+esc(S.q)+'”</span>';
+  if(S.coms.size||S.forms.size||S.q||S.cats.size<CATEGORIAS.length){
+    html += '<button class="miga miga-limpiar" id="migaLimpiar">'+ic('equis',13)+'Quitar filtros</button>';
+  }
+  $('#migas').innerHTML = html;
+  const b = $('#migaLimpiar');
+  if(b) b.addEventListener('click', limpiarFiltros);
+}
+
+function limpiarFiltros(){
+  S.cats = new Set(CATEGORIAS.map(function(c){return c.id;}));
+  S.coms = new Set(); S.forms = new Set(); S.q='';
+  $('#buscaGlobal').value='';
+  dibujarRiel(); dibujarLeyenda(); dibujarMapa();
+}
+
+/* ---------- 13. Ficha wiki ---------- */
+function puedeVer(vis){
+  if(vis==='publico') return true;
+  if(vis==='registrados') return S.rol!=='visitante';
+  return S.rol==='moderador'||S.rol==='admin';
+}
+function todas(){ return S.fichas.concat(S.pendientes); }
+function porId(id){ return todas().filter(function(f){ return f.id===id; })[0]; }
+
+function abrirFicha(id){
+  const f = porId(id);
+  if(!f) return;
+  S.sel = id; S.pestana='ficha';
+  dibujarFicha();
+  dibujarMarcas();
+}
+function cerrarFicha(){ S.sel=null; $('#ficha').classList.add('oculto'); dibujarMarcas(); }
+
+function filaDato(k,v,icono,vis){
+  if(vis && !puedeVer(vis)){
+    const txt = vis==='registrados' ? 'Visible para usuarios registrados' : 'Oculto por decisión del actor';
+    return '<div class="dato"><span class="dato-k">'+ic(icono,13)+k+'</span>'+
+      '<span class="dato-v privado">'+ic('candado',13)+txt+'</span></div>';
+  }
+  if(!v) return '';
+  const chip = (vis && vis!=='publico') ? '<span class="chip-vis" style="margin-left:7px">'+VISIBILIDAD[vis]+'</span>' : '';
+  return '<div class="dato"><span class="dato-k">'+ic(icono,13)+k+'</span><span class="dato-v">'+esc(v)+chip+'</span></div>';
+}
+
+function dibujarFicha(){
+  const f = porId(S.sel);
+  if(!f){ cerrarFicha(); return; }
+  const c = catPorId[f.cat];
+  const el = $('#ficha');
+  el.classList.remove('oculto');
+  el.className = 'ficha';
+
+  let cuerpo = '';
+  if(S.pestana==='ficha'){
+    const esp = f.especificos||{};
+    cuerpo =
+      '<div class="bloque"><h5>'+ic('info',13)+'Qué hace</h5><p>'+esc(f.desc)+'</p></div>'+
+      '<div class="bloque"><h5>'+ic('destello',13)+'Comunidades temáticas</h5><div class="etiqs">'+
+        f.com.map(function(k){ return '<span class="etiq-com">'+comPorId[k].n+'</span>'; }).join('')+'</div></div>'+
+      '<div class="bloque"><h5>'+ic('archivo',13)+'Datos del registro</h5>'+
+        filaDato('Disciplinas', f.dis.join(', '), 'paleta')+
+        filaDato('Obra que ofrece', f.obra, 'estrella')+
+        filaDato('Inicio', f.anio<0? Math.abs(f.anio)+' a.C.' : String(f.anio), 'reloj')+
+        filaDato('Ubicación', f.col + (f.aprox?' (aproximada)':''), 'pin')+
+        filaDato('Coordenadas', puedeVer(f.aprox?'registrados':'publico') ? f.lat.toFixed(4)+', '+f.lon.toFixed(4) : '', 'mira', f.aprox?'registrados':'publico')+
+        filaDato('Ingresos anuales', f.ing, 'cartera')+
+      '</div>'+
+      (Object.keys(esp).length?
+      '<div class="bloque"><h5>'+ic('ajustes',13)+'Campos de la categoría</h5>'+
+        filaDato('Aforo', esp.aforo, 'usuarios')+
+        filaDato('Acceso', esp.acceso, 'candado')+
+        filaDato('Horario', esp.horario, 'reloj')+
+        filaDato('Accesibilidad', esp.accesibilidad, 'accesible')+
+        filaDato('Integrantes', esp.integrantes, 'usuarios')+
+        filaDato('Conformación', esp.conformacion, 'calendario')+
+        filaDato('Figura jurídica', esp.figura, 'escudo')+
+        filaDato('Programas', esp.programas, 'lista')+
+        filaDato('Vínculo académico', esp.vinculo, 'birrete')+
+      '</div>':'')+
+      '<div class="bloque"><h5>'+ic('correo',13)+'Contacto</h5>'+
+        filaDato('Correo', f.contacto.correo, 'correo', f.contacto.vis)+
+        filaDato('Teléfono', f.contacto.tel, 'telefono', f.contacto.vis==='publico'?'registrados':f.contacto.vis)+
+        filaDato('Sitio o redes', f.contacto.web, 'globo', 'publico')+
+        '<div class="aviso aviso-azul" style="margin-top:11px">'+ic('escudo',15)+
+        '<span>Cada actor decide la visibilidad de su contacto. Los datos personales se tratan conforme a la <b>LGPDPPSO</b>.</span></div>'+
+      '</div>'+
+      (f.necesidades.length?
+      '<div class="bloque"><h5>'+ic('enlace',13)+'Necesidades y recursos</h5><div class="etiqs">'+
+        f.necesidades.map(function(n){ return '<span class="etiq-nec">'+esc(n)+'</span>'; }).join('')+'</div></div>':'');
+  }
+
+  if(S.pestana==='vinculos'){
+    const v = (f.vinculos||[]).map(porId).filter(Boolean);
+    cuerpo = v.length ?
+      '<div class="bloque"><h5>'+ic('enlace',13)+'Vínculos declarados</h5>'+
+      v.map(function(o){
+        const cc = catPorId[o.cat];
+        return '<div class="vinculo" data-ir="'+o.id+'"><span class="vinculo-ic" style="background:'+cc.c+'">'+ic(cc.ic,15)+'</span>'+
+          '<span class="vinculo-tx"><b>'+esc(o.n)+'</b><small>'+cc.n+' · '+esc(o.col)+'</small></span>'+
+          '<span style="color:var(--gris-2)">'+ic('chevronDer',15)+'</span></div>';
+      }).join('')+'</div>'+
+      '<div class="aviso aviso-azul">'+ic('info',15)+'<span>Los vínculos son bidireccionales y los propone cualquier usuario registrado; la moderación los confirma.</span></div>'
+      : '<div class="vacio">'+ic('enlace',40)+'<b>Sin vínculos todavía</b><p>Propón una relación con otro actor del ecosistema para empezar a tejer la red.</p></div>';
+  }
+
+  if(S.pestana==='historial'){
+    cuerpo = '<div class="bloque"><h5>'+ic('historial',13)+'Historial de cambios</h5><div class="linea-tiempo">'+
+      f.historial.slice().reverse().map(function(h){
+        let dif='';
+        if(h.dif){
+          dif = '<div class="cambio"><b>'+esc(h.dif.campo)+':</b> <span class="dif-menos">'+esc(h.dif.antes)+'</span> '+
+                '<span class="dif-mas">'+esc(h.dif.ahora)+'</span></div>';
+        }
+        return '<div class="hito'+(h.tipo==='edicion'?' naranja':'')+'"><b>'+esc(h.t)+'</b>'+
+               '<small>'+esc(h.q)+' · '+esc(h.f)+'</small>'+dif+'</div>';
+      }).join('')+'</div></div>'+
+      '<div class="aviso aviso-azul">'+ic('info',15)+'<span>Cada versión queda registrada con autor y fecha, y puede revertirse desde el panel de moderación.</span></div>';
+  }
+
+  const acciones = S.rol==='visitante'
+    ? '<div class="aviso aviso-ambar" style="flex:1">'+ic('candado',15)+'<span>Crea una cuenta para sugerir ediciones o reportar esta ficha.</span></div>'
+    : '<button class="btn btn-f btn-mini" id="btnSugerir" style="flex:1">'+ic('lapiz',14)+' Sugerir edición</button>'+
+      '<button class="btn btn-f btn-mini" id="btnReportar">'+ic('bandera',14)+'</button>';
+
+  el.innerHTML =
+    '<div class="ficha-portada" style="background:linear-gradient(125deg,'+c.c+' 0%,'+sombrear(c.c,-38)+' 100%)">'+
+      '<div class="glifo">'+ic(c.ic,120)+'</div>'+
+      '<span class="etiq">'+c.n+'</span>'+
+      '<button class="ficha-cerrar" id="btnCerrarFicha" aria-label="Cerrar ficha">'+ic('equis',15)+'</button>'+
+    '</div>'+
+    '<div class="ficha-cab">'+
+      '<h2>'+esc(f.n)+'</h2>'+
+      '<div class="sub">'+ic('pin',13)+esc(f.col)+' <span class="mono" style="color:var(--gris-2)">· '+f.id+'</span></div>'+
+      '<div class="insignias">'+
+        '<span class="insignia '+(f.form==='formal'?'azul':f.form==='emergente'?'naranja':'')+'">'+ic('escudo',12)+FORMALIDAD.filter(function(x){return x.id===f.form;})[0].n+'</span>'+
+        (f.estado==='pendiente'
+          ? '<span class="insignia ambar">'+ic('reloj',12)+'En revisión</span>'
+          : '<span class="insignia verde">'+ic('palomitaCirculo',12)+'Publicada</span>')+
+        (f.aprox?'<span class="insignia">'+ic('candado',12)+'Ubicación aproximada</span>':'')+
+      '</div>'+
+    '</div>'+
+    '<div class="pestanas">'+
+      ['ficha|Ficha','vinculos|Vínculos','historial|Historial'].map(function(p){
+        const k=p.split('|');
+        return '<button data-p="'+k[0]+'" class="'+(S.pestana===k[0]?'on':'')+'">'+k[1]+'</button>';
+      }).join('')+
+    '</div>'+
+    '<div class="ficha-scroll">'+cuerpo+'</div>'+
+    '<div class="ficha-pie">'+acciones+'</div>';
+
+  $('#btnCerrarFicha').addEventListener('click',cerrarFicha);
+  $$('.pestanas button',el).forEach(function(b){
+    b.addEventListener('click',function(){ S.pestana=b.dataset.p; dibujarFicha(); });
+  });
+  $$('[data-ir]',el).forEach(function(v){
+    v.addEventListener('click',function(){ const o=porId(v.dataset.ir); abrirFicha(v.dataset.ir); volarA(o.lon,o.lat,9); });
+  });
+  const bs = $('#btnSugerir'); if(bs) bs.addEventListener('click',function(){ modalSugerir(f); });
+  const br = $('#btnReportar'); if(br) br.addEventListener('click',function(){ modalReportar(f); });
+}
+
+function sombrear(hex,pct){
+  const n = parseInt(hex.slice(1),16);
+  let r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  r=Math.max(0,Math.min(255,Math.round(r+(pct/100)*255)));
+  g=Math.max(0,Math.min(255,Math.round(g+(pct/100)*255)));
+  b=Math.max(0,Math.min(255,Math.round(b+(pct/100)*255)));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+
+
+/* ---------- 14. Directorio ---------- */
+function dibujarDirectorio(){
+  const lista = visibles();
+  const dist = CATEGORIAS.map(function(c){
+    return {c:c, n:S.fichas.filter(function(f){return f.cat===c.id;}).length};
+  });
+  const maxN = Math.max.apply(null, dist.map(function(d){return d.n;}));
+
+  $('#vistaDirectorio').innerHTML =
+  '<div class="vista-int">'+
+    '<div class="vista-cab"><div>'+
+      '<p class="eyebrow">Base de datos georreferenciada</p>'+
+      '<h1>Directorio del ecosistema</h1>'+
+      '<p>Las mismas fichas del mapa, en tabla. Los filtros del riel se aplican aquí también.</p>'+
+    '</div>'+
+    '<button class="btn btn-f btn-mini" id="dirExportar">'+ic('descargar',15)+' Descargar la vista en CSV</button></div>'+
+
+    '<div class="rejilla g4" style="margin-bottom:18px">'+
+      kpi(S.fichas.length,'fichas publicadas','tendencia','+6 este mes')+
+      kpi(S.pendientes.length,'registros en cola','reloj','')+
+      kpi(new Set(S.fichas.map(function(f){return f.col;})).size,'colonias y pueblos con registro','pin','')+
+      kpi(Math.round(S.fichas.filter(function(f){return f.form!=='formal';}).length/S.fichas.length*100)+'%','prácticas híbridas o emergentes','destello','')+
+    '</div>'+
+
+    '<div class="rejilla g2" style="margin-bottom:18px;grid-template-columns:1.25fr .75fr">'+
+      '<div class="tarjeta"><div class="tarjeta-cab">'+ic('lista',16)+'<h3>Registros ('+lista.length+')</h3></div>'+
+        '<div class="tabla-envoltura">'+(lista.length?
+        '<table><thead><tr><th>Actor</th><th>Categoría</th><th>Formalidad</th><th>Ubicación</th><th>Estado</th></tr></thead><tbody>'+
+        lista.map(function(f){
+          const c = catPorId[f.cat];
+          return '<tr data-id="'+f.id+'"><td><div class="celda-nombre">'+
+            '<span class="celda-ic" style="background:'+c.c+'">'+ic(c.ic,14)+'</span>'+
+            '<span><b>'+esc(f.n)+'</b><small class="mono">'+f.id+'</small></span></div></td>'+
+            '<td>'+c.n+'</td>'+
+            '<td>'+FORMALIDAD.filter(function(x){return x.id===f.form;})[0].n+'</td>'+
+            '<td>'+esc(f.col)+'</td>'+
+            '<td>'+(f.estado==='pendiente'
+              ?'<span class="insignia ambar">En revisión</span>'
+              :'<span class="insignia verde">Publicada</span>')+'</td></tr>';
+        }).join('')+'</tbody></table>'
+        : '<div class="vacio">'+ic('lupa',40)+'<b>Ningún registro coincide</b><p>Prueba con menos filtros o busca por otro término.</p></div>')+'</div></div>'+
+
+      '<div class="tarjeta"><div class="tarjeta-cab">'+ic('tendencia',16)+'<h3>Composición del ecosistema</h3></div>'+
+        '<div class="tarjeta-cpo"><div class="barra-dist">'+
+        dist.map(function(d){
+          return '<div class="barra-fila"><span>'+d.c.n+'</span>'+
+            '<span class="barra-pista"><span class="barra-relleno" style="width:'+(d.n/maxN*100)+'%;background:'+d.c.c+'"></span></span>'+
+            '<span class="num">'+d.n+'</span></div>';
+        }).join('')+
+        '</div>'+
+        '<div class="aviso aviso-azul" style="margin-top:16px">'+ic('info',15)+
+        '<span>Más de la mitad del ecosistema registrado no tiene figura institucional formal: es justo lo que los inventarios tradicionales no ven.</span></div>'+
+        '</div></div>'+
+    '</div>'+
+  '</div>';
+
+  $$('#vistaDirectorio tbody tr').forEach(function(tr){
+    tr.addEventListener('click',function(){
+      const f = porId(tr.dataset.id);
+      irA('mapa'); abrirFicha(f.id); volarA(f.lon,f.lat,9);
+    });
+  });
+  $('#dirExportar').addEventListener('click',function(){ descargarCSV(lista); });
+}
+
+function kpi(n,txt,icono,delta){
+  return '<div class="kpi"><b>'+n+'</b><small>'+txt+'</small>'+
+    (delta?'<span class="delta">'+ic('tendencia',13)+delta+'</span>':'<span class="delta" style="color:var(--gris-2)">'+ic(icono,15)+'</span>')+'</div>';
+}
+
+/* ---------- 15. Moderación ---------- */
+function dibujarModeracion(){
+  const cont = $('#vistaModeracion');
+  if(S.rol!=='moderador' && S.rol!=='admin'){
+    cont.innerHTML = '<div class="vista-int"><div class="cerrojo">'+
+      '<div class="cerrojo-ic">'+ic('candado',26)+'</div>'+
+      '<h3>Esta sección es del equipo editorial</h3>'+
+      '<p>Aprobar registros, resolver ediciones y fusionar duplicados corresponde al rol de <b>moderador editorial</b>. '+
+      'Tu rol actual es <b>'+rolPorId[S.rol].n+'</b>.</p>'+
+      '<button class="btn btn-p" id="subirRol">Cambiar a moderador en la demo</button></div></div>';
+    $('#subirRol').addEventListener('click',function(){ ponerRol('moderador'); irA('moderacion'); });
+    return;
+  }
+
+  const colas =
+    '<div class="tarjeta" style="margin-bottom:16px"><div class="tarjeta-cab">'+ic('reloj',16)+
+      '<h3>Registros nuevos por aprobar</h3><span class="insignia ambar">'+S.pendientes.length+'</span></div>'+
+      '<div class="tarjeta-cpo">'+ (S.pendientes.length? S.pendientes.map(function(f){
+        const c = catPorId[f.cat];
+        const dup = f.duplicadoDe ? porId(f.duplicadoDe) : null;
+        return '<div class="fila-mod">'+
+          '<span class="fila-mod-ic" style="background:'+c.c+'">'+ic(c.ic,18)+'</span>'+
+          '<div class="fila-mod-cpo">'+
+            '<b>'+esc(f.n)+'</b>'+
+            '<div class="meta">'+f.id+' · '+c.n+' · '+esc(f.col)+' · enviado por '+esc(f.historial[0].q)+'</div>'+
+            '<p>'+esc(f.desc)+'</p>'+
+            (dup? '<div class="caja-dif"><span class="k">Coincidencia detectada</span>'+
+                  'Se parece a <b>'+esc(dup.n)+'</b> ('+dup.id+') a 40 m de distancia. Fusionar conserva el historial de ambas fichas.</div>' :'')+
+          '</div>'+
+          '<div class="fila-mod-acc">'+
+            '<button class="btn btn-f btn-mini" data-ver="'+f.id+'">'+ic('ojo',14)+' Ver ficha</button>'+
+            (dup? '<button class="btn btn-f btn-mini" data-fusionar="'+f.id+'">'+ic('fusion',14)+' Fusionar</button>' : '')+
+            '<button class="btn btn-f btn-mini" data-rechazar="'+f.id+'">'+ic('equisCirculo',14)+'</button>'+
+            '<button class="btn btn-p btn-mini" data-aprobar="'+f.id+'">'+ic('palomita',14)+' Aprobar y publicar</button>'+
+          '</div></div>';
+      }).join('') : vacio('Nada por revisar','Cuando llegue un autorregistro aparecerá aquí.','palomitaCirculo')) +'</div></div>';
+
+  const eds =
+    '<div class="tarjeta" style="margin-bottom:16px"><div class="tarjeta-cab">'+ic('lapiz',16)+
+      '<h3>Ediciones sugeridas</h3><span class="insignia ambar">'+S.ediciones.length+'</span></div>'+
+      '<div class="tarjeta-cpo">'+ (S.ediciones.length? S.ediciones.map(function(e){
+        const f = porId(e.ficha);
+        return '<div class="fila-mod">'+
+          '<span class="fila-mod-ic" style="background:var(--tezontle)">'+ic('lapiz',18)+'</span>'+
+          '<div class="fila-mod-cpo">'+
+            '<b>'+esc(f?f.n:e.ficha)+'</b>'+
+            '<div class="meta">'+e.id+' · '+esc(e.quien)+' · '+e.cuando+'</div>'+
+            '<div class="caja-dif"><span class="k">'+esc(e.campo)+'</span>'+
+              '<span class="dif-menos">'+esc(e.antes)+'</span> <span class="dif-mas">'+esc(e.ahora)+'</span>'+
+              '<div style="margin-top:6px;color:var(--gris)">“'+esc(e.nota)+'”</div></div>'+
+          '</div>'+
+          '<div class="fila-mod-acc">'+
+            '<button class="btn btn-f btn-mini" data-descartar="'+e.id+'">Descartar</button>'+
+            '<button class="btn btn-p btn-mini" data-aplicar="'+e.id+'">'+ic('palomita',14)+' Aplicar cambio</button>'+
+          '</div></div>';
+      }).join('') : vacio('Sin ediciones pendientes','Las sugerencias de la comunidad se acumulan aquí.','lapiz')) +'</div></div>';
+
+  const reps =
+    '<div class="tarjeta"><div class="tarjeta-cab">'+ic('bandera',16)+
+      '<h3>Reportes de la comunidad</h3><span class="insignia ambar">'+S.reportes.length+'</span></div>'+
+      '<div class="tarjeta-cpo">'+ (S.reportes.length? S.reportes.map(function(r){
+        const f = porId(r.ficha);
+        return '<div class="fila-mod">'+
+          '<span class="fila-mod-ic" style="background:var(--cempa)">'+ic('bandera',18)+'</span>'+
+          '<div class="fila-mod-cpo"><b>'+esc(f?f.n:r.ficha)+'</b>'+
+          '<div class="meta">'+r.id+' · '+esc(r.tipo)+' · '+esc(r.quien)+' · '+r.cuando+'</div>'+
+          '<p>“'+esc(r.nota)+'”</p></div>'+
+          '<div class="fila-mod-acc"><button class="btn btn-f btn-mini" data-cerrarrep="'+r.id+'">'+ic('palomita',14)+' Marcar resuelto</button></div>'+
+          '</div>';
+      }).join('') : vacio('Sin reportes abiertos','Cualquier usuario puede señalar una ficha duplicada, errónea o inapropiada.','bandera')) +'</div></div>';
+
+  const taxo = S.rol==='admin' ?
+    '<div class="tarjeta" style="margin-top:16px"><div class="tarjeta-cab">'+ic('ajustes',16)+'<h3>Taxonomía y comunidades temáticas</h3></div>'+
+    '<div class="tarjeta-cpo"><p style="color:var(--gris);font-size:13px;margin-bottom:14px">Las comunidades temáticas crecen de forma orgánica: los usuarios proponen y la moderación aprueba.</p>'+
+    '<div class="pildoras">'+COMUNIDADES.map(function(c){ return '<span class="pildora on">'+c.n+'</span>'; }).join('')+
+    '<span class="pildora" style="border-style:dashed">Arte digital y videojuego · propuesta por 3 usuarios</span></div></div></div>' : '';
+
+  cont.innerHTML = '<div class="vista-int">'+
+    '<div class="vista-cab"><div><p class="eyebrow">Panel editorial · '+rolPorId[S.rol].n+'</p>'+
+    '<h1>Moderación</h1><p>Todo cambio queda firmado y con fecha. Nada se borra: las versiones anteriores siguen consultables en el historial de cada ficha.</p></div></div>'+
+    colas + eds + reps + taxo + '</div>';
+
+  $$('#vistaModeracion [data-ver]').forEach(function(b){
+    b.addEventListener('click',function(){ const f=porId(b.dataset.ver); irA('mapa'); abrirFicha(f.id); volarA(f.lon,f.lat,10); });
+  });
+  $$('#vistaModeracion [data-aprobar]').forEach(function(b){
+    b.addEventListener('click',function(){ aprobar(b.dataset.aprobar); });
+  });
+  $$('#vistaModeracion [data-rechazar]').forEach(function(b){
+    b.addEventListener('click',function(){ rechazar(b.dataset.rechazar); });
+  });
+  $$('#vistaModeracion [data-fusionar]').forEach(function(b){
+    b.addEventListener('click',function(){ fusionar(b.dataset.fusionar); });
+  });
+  $$('#vistaModeracion [data-aplicar]').forEach(function(b){
+    b.addEventListener('click',function(){ aplicarEdicion(b.dataset.aplicar); });
+  });
+  $$('#vistaModeracion [data-descartar]').forEach(function(b){
+    b.addEventListener('click',function(){
+      S.ediciones = S.ediciones.filter(function(e){ return e.id!==b.dataset.descartar; });
+      brindis('Sugerencia descartada. Se avisó a quien la propuso.','');
+      dibujarModeracion(); dibujarNav();
+    });
+  });
+  $$('#vistaModeracion [data-cerrarrep]').forEach(function(b){
+    b.addEventListener('click',function(){
+      S.reportes = S.reportes.filter(function(r){ return r.id!==b.dataset.cerrarrep; });
+      brindis('Reporte marcado como resuelto.','exito');
+      dibujarModeracion(); dibujarNav();
+    });
+  });
+}
+
+function vacio(t,p,icono){
+  return '<div class="vacio">'+ic(icono,40)+'<b>'+t+'</b><p>'+p+'</p></div>';
+}
+
+function hoy(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function aprobar(id){
+  const i = S.pendientes.findIndex(function(f){ return f.id===id; });
+  if(i<0) return;
+  const f = S.pendientes.splice(i,1)[0];
+  f.estado='publicado';
+  f.historial.push({q:'Tú ('+rolPorId[S.rol].n+')',f:hoy(),t:'Registro aprobado y publicado.',tipo:'aprobacion'});
+  S.fichas.push(f);
+  brindis('Publicaste “'+f.n+'”. Ya aparece en el mapa.','exito');
+  dibujarModeracion(); dibujarNav(); dibujarRiel(); dibujarMapa();
+}
+function rechazar(id){
+  const i = S.pendientes.findIndex(function(f){ return f.id===id; });
+  if(i<0) return;
+  const f = S.pendientes.splice(i,1)[0];
+  brindis('Devolviste “'+f.n+'” a quien lo envió con una nota de corrección.','');
+  dibujarModeracion(); dibujarNav(); dibujarMapa();
+}
+function fusionar(id){
+  const i = S.pendientes.findIndex(function(f){ return f.id===id; });
+  if(i<0) return;
+  const f = S.pendientes.splice(i,1)[0];
+  const destino = porId(f.duplicadoDe);
+  if(destino){
+    destino.historial.push({q:'Tú ('+rolPorId[S.rol].n+')',f:hoy(),t:'Se fusionó el registro '+f.id+' en esta ficha.',tipo:'edicion',
+      dif:{campo:'Fuente',antes:'1 registro',ahora:'2 registros fusionados'}});
+  }
+  brindis('Fusionaste '+f.id+' en '+(destino?destino.id:'la ficha original')+'. El historial conserva ambas versiones.','exito');
+  dibujarModeracion(); dibujarNav(); dibujarMapa();
+}
+function aplicarEdicion(id){
+  const i = S.ediciones.findIndex(function(e){ return e.id===id; });
+  if(i<0) return;
+  const e = S.ediciones.splice(i,1)[0];
+  const f = porId(e.ficha);
+  if(f){
+    f.historial.push({q:e.quien+' · aplicado por ti',f:hoy(),t:'Se actualizó el campo '+e.campo+'.',tipo:'edicion',
+      dif:{campo:e.campo,antes:e.antes,ahora:e.ahora}});
+    if(e.campo==='Aforo' && f.especificos) f.especificos.aforo = e.ahora;
+    if(e.campo==='Horario' && f.especificos) f.especificos.horario = e.ahora;
+    if(e.campo==='Necesidades') f.necesidades = e.ahora.split(';').map(function(s){return s.trim();});
+  }
+  brindis('Aplicaste el cambio en '+e.ficha+'.','exito');
+  dibujarModeracion(); dibujarNav();
+  if(S.sel===e.ficha) dibujarFicha();
+}
+
+/* ---------- 16. Ventanilla de datos y API ---------- */
+function aGeoJSON(lista){
+  return {
+    type:'FeatureCollection',
+    name:'cartografia_creativa_tlalpan',
+    licencia:'CC BY 4.0 — datos no sensibles',
+    crs:{type:'name',properties:{name:'urn:ogc:def:crs:OGC:1.3:CRS84'}},
+    features:lista.map(function(f){
+      return {
+        type:'Feature',
+        geometry:{type:'Point',coordinates:[Number(f.lon.toFixed(5)),Number(f.lat.toFixed(5))]},
+        properties:{
+          id:f.id, nombre:f.n, categoria:f.cat, formalidad:f.form,
+          disciplinas:f.dis, obra:f.obra, comunidades:f.com,
+          colonia:f.col, anio_inicio:f.anio, ubicacion_aproximada:!!f.aprox,
+          descripcion:f.desc, ingresos_anuales:f.ing,
+          contacto_publico:f.contacto.vis==='publico'? (f.contacto.correo||null) : null,
+          estado:f.estado
+        }
+      };
+    })
+  };
+}
+function bajarArchivo(nombre,texto,tipo){
+  const b = new Blob([texto],{type:tipo});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a');
+  a.href=u; a.download=nombre; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); setTimeout(function(){ URL.revokeObjectURL(u); },1500);
+}
+function descargarCSV(lista){
+  const cols = ['id','nombre','categoria','formalidad','colonia','lat','lon','disciplinas','comunidades','anio','estado'];
+  const filas = lista.map(function(f){
+    return [f.id,f.n,catPorId[f.cat].n,f.form,f.col,f.lat.toFixed(5),f.lon.toFixed(5),
+            f.dis.join(' | '),f.com.map(function(c){return comPorId[c].n;}).join(' | '),f.anio,f.estado]
+      .map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(',');
+  });
+  bajarArchivo('tlalpan_ecosistema_creativo.csv','\ufeff'+cols.join(',')+'\n'+filas.join('\n'),'text/csv;charset=utf-8');
+  brindis('Descargaste '+lista.length+' registros en CSV.','exito');
+}
+
+function dibujarDatos(){
+  const lista = S.fichas;
+  const muestra = aGeoJSON([lista[5]]);
+  const json = JSON.stringify(muestra,null,2)
+    .replace(/"([^"]+)":/g,'<span class="azul">"$1"</span>:')
+    .replace(/: "([^"]*)"/g,': <span class="verde">"$1"</span>');
+
+  $('#vistaDatos').innerHTML = '<div class="vista-int">'+
+    '<div class="vista-cab"><div><p class="eyebrow">Interoperabilidad</p>'+
+    '<h1>Datos y API</h1><p>La información no sensible del mapa es un bien público: se descarga en formatos abiertos y se consume por API sin credenciales.</p></div>'+
+    '<span class="insignia verde">'+ic('escudo',12)+'Licencia CC BY 4.0</span></div>'+
+
+    '<div class="rejilla g3" style="margin-bottom:18px">'+
+      tarjetaDescarga('GeoJSON','geojson','Puntos con todos los atributos. Se abre en QGIS, Leaflet o MapLibre.','base')+
+      tarjetaDescarga('CSV','csv','Tabla plana con latitud y longitud. Para hojas de cálculo y análisis rápido.','tabla')+
+      tarjetaDescarga('Shapefile','shp','Paquete .shp/.dbf/.prj comprimido. Para flujos de trabajo de SIG de escritorio.','archivo')+
+    '</div>'+
+
+    '<div class="rejilla g2" style="grid-template-columns:.9fr 1.1fr;align-items:start">'+
+      '<div class="tarjeta"><div class="tarjeta-cab">'+ic('codigo',16)+'<h3>Puntos de acceso</h3></div><div class="tarjeta-cpo">'+
+        ruta('/v1/actores','Lista paginada con filtros por categoría, comunidad y formalidad')+
+        ruta('/v1/actores/{id}','Ficha completa con su historial de versiones')+
+        ruta('/v1/actores.geojson','Colección lista para cargar en un visor de mapas')+
+        ruta('/v1/taxonomia','Categorías, disciplinas y comunidades temáticas vigentes')+
+        ruta('/v1/cambios?desde=2026-05-01','Registro de ediciones para sincronizar otra plataforma')+
+        '<div class="aviso aviso-ambar" style="margin-top:12px">'+ic('escudo',15)+
+        '<span>La API nunca expone teléfonos ni domicilios exactos de personas físicas. Los actores con ubicación aproximada se publican con el centroide de su colonia.</span></div>'+
+      '</div></div>'+
+
+      '<div class="tarjeta"><div class="tarjeta-cab">'+ic('archivo',16)+'<h3>Respuesta de ejemplo</h3>'+
+        '<span class="metodo">GET</span><code class="mono" style="font-size:11.5px">/v1/actores/TLP-0006</code></div>'+
+        '<div class="tarjeta-cpo"><div class="bloque-api"><pre>'+json+'</pre></div></div></div>'+
+    '</div>'+
+
+    '<div class="tarjeta" style="margin-top:18px"><div class="tarjeta-cab">'+ic('escudo',16)+'<h3>Privacidad y licencia</h3></div>'+
+    '<div class="tarjeta-cpo rejilla g3" style="gap:20px">'+
+      bloqueTexto('Datos personales','Los contactos de personas físicas se tratan conforme a la LGPDPPSO. Cada actor decide si su correo y teléfono son públicos, visibles solo para usuarios registrados u ocultos.')+
+      bloqueTexto('Ubicación protegida','Quien trabaja desde casa puede publicar el centroide de su colonia en vez de su domicilio. La coordenada exacta nunca sale en las descargas abiertas.')+
+      bloqueTexto('Reutilización','Los datos no sensibles se publican bajo CC BY 4.0: se pueden reutilizar citando la fuente, incluso con fines comerciales.')+
+    '</div></div>'+
+  '</div>';
+
+  $('#bajarGeojson').addEventListener('click',function(){
+    bajarArchivo('tlalpan_ecosistema_creativo.geojson',JSON.stringify(aGeoJSON(lista),null,2),'application/geo+json');
+    brindis('Descargaste '+lista.length+' registros en GeoJSON.','exito');
+  });
+  $('#bajarCsv').addEventListener('click',function(){ descargarCSV(lista); });
+  $('#bajarShp').addEventListener('click',function(){
+    brindis('El empaquetado de shapefile se genera en el servidor; en esta demo solo está la interfaz.','');
+  });
+
+  function ruta(r,d){
+    return '<div class="ruta-api"><span class="metodo">GET</span><code>'+r+'</code><small>'+d+'</small></div>';
+  }
+}
+function tarjetaDescarga(t,k,d,icono){
+  const id = k==='geojson'?'bajarGeojson':k==='csv'?'bajarCsv':'bajarShp';
+  return '<div class="tarjeta"><div class="tarjeta-cpo">'+
+    '<div style="display:flex;align-items:center;gap:11px;margin-bottom:11px">'+
+    '<span class="celda-ic" style="width:36px;height:36px;background:var(--grad-suave)">'+ic(icono,17)+'</span>'+
+    '<b style="font-size:15px">'+t+'</b></div>'+
+    '<p style="font-size:12.7px;color:var(--gris);line-height:1.55;margin-bottom:14px;min-height:56px">'+d+'</p>'+
+    '<button class="btn btn-f btn-mini btn-bloque" id="'+id+'">'+ic('descargar',14)+' Descargar '+t+'</button></div></div>';
+}
+function bloqueTexto(t,p){
+  return '<div><h5 style="font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--gris-2);margin-bottom:8px">'+t+'</h5>'+
+    '<p style="font-size:12.8px;line-height:1.6;color:#2A3A4D">'+p+'</p></div>';
+}
+
+
+/* ---------- 17. Avisos flotantes ---------- */
+function brindis(txt,tipo){
+  const d = document.createElement('div');
+  d.className = 'brindis '+(tipo||'');
+  d.innerHTML = ic(tipo==='exito'?'palomitaCirculo':tipo==='error'?'alerta':'info',17)+'<span>'+txt+'</span>';
+  $('#brindis').appendChild(d);
+  setTimeout(function(){ d.style.opacity='0'; d.style.transform='translateY(8px)'; d.style.transition='all .3s'; },3400);
+  setTimeout(function(){ d.remove(); },3800);
+}
+
+/* ---------- 18. Andamiaje de modales ---------- */
+function abrirModal(html,ancho){
+  cerrarModal();
+  const velo = document.createElement('div');
+  velo.className='velo-modal';
+  velo.innerHTML = '<div class="modal'+(ancho==='angosto'?' angosto':'')+'" role="dialog" aria-modal="true">'+html+'</div>';
+  $('#modales').appendChild(velo);
+  velo.addEventListener('mousedown',function(e){ if(e.target===velo) cerrarModal(); });
+  pintarIconos(velo);
+  return velo;
+}
+function cerrarModal(){ $('#modales').innerHTML=''; }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ cerrarModal(); } });
+
+/* ---------- 19. Asistente de autorregistro ---------- */
+const PASOS = ['Tipo de actor','Ficha básica','Campos de tu categoría','Ubicación y contacto'];
+let W = null;
+let SIG_ID = 30;
+
+function nuevoBorrador(){
+  return {paso:0,cat:null,n:'',dis:'',obra:'',desc:'',anio:'',ing:'',com:new Set(),form:'',
+          lon:-99.1660,lat:19.2890,col:'Tlalpan Centro',aprox:false,
+          correo:'',tel:'',web:'',vis:'publico',acepta:false,
+          aforo:'',acceso:'',horario:'',accesibilidad:'',integrantes:'',figura:'',programas:''};
+}
+
+function abrirAsistente(){
+  if(S.rol==='visitante'){
+    abrirModal('<div class="modal-cab"><span style="color:var(--azul)" data-ic="candado" data-ic-size="20"></span>'+
+      '<div><h3>Necesitas una cuenta</h3><p>El autorregistro es el mecanismo principal para alimentar el mapa.</p></div></div>'+
+      '<div class="modal-cpo"><p style="font-size:13.4px;line-height:1.65;color:var(--gris)">Crear cuenta toma menos de un minuto: correo, verificación y listo. '+
+      'También puedes entrar con Google. Después podrás registrar tu ficha, editarla cuando cambie y sugerir correcciones a otras.</p></div>'+
+      '<div class="modal-pie"><button class="btn btn-g" onclick="cerrarModal()">Ahora no</button>'+
+      '<button class="btn btn-p" style="margin-left:auto" id="crearCuenta">Crear cuenta y registrar</button></div>','angosto');
+    $('#crearCuenta').addEventListener('click',function(){ ponerRol('usuario'); cerrarModal(); abrirAsistente(); });
+    return;
+  }
+  W = nuevoBorrador();
+  pintarAsistente();
+}
+
+function pintarAsistente(){
+  const velo = abrirModal(
+    '<div class="modal-cab">'+
+      '<span style="color:var(--tezontle)" data-ic="masCirculo" data-ic-size="21"></span>'+
+      '<div style="flex:1"><h3>Registra tu ficha en el mapa</h3><p>Paso '+(W.paso+1)+' de 4 · '+PASOS[W.paso]+'</p></div>'+
+      '<button class="btn-g" style="padding:6px" onclick="cerrarModal()" aria-label="Cerrar" data-ic="equis" data-ic-size="18"></button>'+
+    '</div>'+
+    '<div class="pasos">'+PASOS.map(function(p,i){
+      return '<div class="paso '+(i<W.paso?'hecho':i===W.paso?'activo':'')+'"><span class="linea"></span><small>'+p+'</small></div>';
+    }).join('')+'</div>'+
+    '<div class="modal-cpo" id="pasoCpo">'+cuerpoPaso()+'</div>'+
+    '<div class="modal-pie">'+
+      (W.paso>0?'<button class="btn btn-f" id="atras">Atrás</button>':'')+
+      '<span style="flex:1"></span>'+
+      (W.paso<3
+        ? '<button class="btn btn-p" id="siguiente">Continuar</button>'
+        : '<button class="btn btn-n" id="enviar">Enviar a revisión</button>')+
+    '</div>');
+
+  const at = $('#atras'); if(at) at.addEventListener('click',function(){ W.paso--; pintarAsistente(); });
+  const si = $('#siguiente'); if(si) si.addEventListener('click',function(){ if(validaPaso()){ W.paso++; pintarAsistente(); } });
+  const en = $('#enviar'); if(en) en.addEventListener('click',enviarBorrador);
+  enlazarPaso(velo);
+}
+
+function cuerpoPaso(){
+  if(W.paso===0){
+    return '<p style="font-size:13.3px;color:var(--gris);margin-bottom:16px">Elige la categoría que mejor describe lo que haces. '+
+      'Puedes cambiarla después: la taxonomía se ajusta con la comunidad.</p>'+
+      '<div class="rejilla-tipo">'+CATEGORIAS.map(function(c){
+        return '<button class="opt-tipo '+(W.cat===c.id?'on':'')+'" data-tipo="'+c.id+'">'+
+          '<span class="opt-tipo-ic" style="background:'+c.c+'">'+ic(c.ic,17)+'</span>'+
+          '<b>'+c.n+'</b><small>'+c.d+'</small></button>';
+      }).join('')+'</div>'+
+      '<div class="aviso aviso-azul" style="margin-top:16px">'+ic('info',15)+
+      '<span>¿No te reconoces en ninguna? Elige la más cercana y escríbelo en la descripción: la moderación revisa esos casos para hacer crecer la taxonomía.</span></div>';
+  }
+  if(W.paso===1){
+    return '<div class="campo"><label for="wn">Nombre o nombre artístico <span class="ayuda">— obligatorio</span></label>'+
+      '<input class="input" id="wn" value="'+esc(W.n)+'" placeholder="Como quieres aparecer en el mapa"></div>'+
+      '<div class="fila-campos">'+
+        '<div class="campo"><label for="wdis">Disciplina o campo creativo</label>'+
+        '<input class="input" id="wdis" value="'+esc(W.dis)+'" placeholder="Teatro, gráfica, música…"></div>'+
+        '<div class="campo"><label for="wobra">Obra que ofreces</label>'+
+        '<input class="input" id="wobra" value="'+esc(W.obra)+'" placeholder="Funciones, piezas, talleres…"></div>'+
+      '</div>'+
+      '<div class="campo"><label for="wdesc">Qué haces <span class="ayuda">— máximo 500 caracteres</span></label>'+
+      '<textarea class="input" id="wdesc" rows="3" maxlength="500" placeholder="En dos o tres frases, para alguien que nunca ha oído de ti.">'+esc(W.desc)+'</textarea>'+
+      '<div class="contador" id="cont">'+(W.desc.length)+'/500</div></div>'+
+      '<div class="fila-campos">'+
+        '<div class="campo"><label for="wanio">Año de inicio</label>'+
+        '<input class="input" id="wanio" type="number" value="'+esc(W.anio)+'" placeholder="2019"></div>'+
+        '<div class="campo"><label for="wing">Ingresos anuales <span class="ayuda">— rango, no cifra exacta</span></label>'+
+        '<select class="input" id="wing">'+['','Menos de 500 mil MXN','500 mil – 1 M MXN','1–5 M MXN','Más de 5 M MXN']
+          .map(function(o){ return '<option '+(W.ing===o?'selected':'')+'>'+(o||'Prefiero no decirlo')+'</option>'; }).join('')+'</select></div>'+
+      '</div>'+
+      '<div class="campo"><label>Comunidades temáticas <span class="ayuda">— elige las que te crucen</span></label>'+
+      '<div class="pildoras">'+COMUNIDADES.map(function(c){
+        return '<button class="pildora '+(W.com.has(c.id)?'on':'')+'" data-com="'+c.id+'">'+c.n+'</button>';
+      }).join('')+'</div></div>'+
+      '<div class="campo"><label>Nivel de formalidad</label><div class="pildoras">'+
+      FORMALIDAD.map(function(f){
+        return '<button class="pildora '+(W.form===f.id?'on naranja':'')+'" data-form="'+f.id+'">'+f.n+'</button>';
+      }).join('')+'</div></div>';
+  }
+  if(W.paso===2){
+    const c = W.cat;
+    if(c==='espacio'||c==='hibrido'){
+      return '<p class="eyebrow" style="margin-bottom:14px">Campos para espacios e infraestructura</p>'+
+        '<div class="fila-campos">'+
+        campo('waforo','Capacidad o aforo',W.aforo,'60 personas')+
+        campoSel('wacceso','Tipo de acceso',W.acceso,['','Público · gratuito','Público · costo','Público · cooperación','Mixto · con cita','Privado'])+
+        '</div>'+
+        campo('whorario','Horarios de atención',W.horario,'Jue a dom, 17:00–23:00')+
+        campoSel('waccesibilidad','Accesibilidad',W.accesibilidad,['','Accesible en silla de ruedas','Acceso parcial','Sin acceso adaptado'])+
+        '<div class="aviso aviso-azul">'+ic('accesible',15)+'<span>La accesibilidad es un filtro del mapa: registrarla ayuda a que la gente sepa a dónde puede llegar.</span></div>';
+    }
+    if(c==='colectivo'){
+      return '<p class="eyebrow" style="margin-bottom:14px">Campos para colectivos e iniciativas</p>'+
+        '<div class="fila-campos">'+
+        campo('wintegrantes','Número de integrantes',W.integrantes,'9 integrantes')+
+        campo('wanio','Año de conformación',W.anio,'2018')+
+        '</div>'+
+        campoSel('wfigura','Figura jurídica',W.figura,['','Sin figura jurídica','Asociación civil','Sociedad cooperativa','En trámite'])+
+        '<div class="aviso aviso-azul">'+ic('info',15)+'<span>No tener figura jurídica no es un problema: el mapa existe justamente para hacer visible lo que no está en los registros oficiales.</span></div>';
+    }
+    if(c==='academia'){
+      return '<p class="eyebrow" style="margin-bottom:14px">Campos para instituciones y academia</p>'+
+        campo('wprogramas','Programas o servicios que ofreces al ecosistema',W.programas,'Servicio social, residencias, asesoría')+
+        campo('wfigura','Vínculo con estudiantes o investigación',W.figura,'Recibe 40 tesistas al año')+
+        '<div class="aviso aviso-azul">'+ic('info',15)+'<span>Este campo alimenta el buscador de recursos: quien busque apoyo académico te encontrará por aquí.</span></div>';
+    }
+    if(c==='creador'){
+      return '<p class="eyebrow" style="margin-bottom:14px">Campos para creadores individuales</p>'+
+        campo('wprogramas','Qué ofreces al ecosistema',W.programas,'Talleres, colaboraciones, obra por encargo')+
+        campo('wfigura','Qué buscas',W.figura,'Espacio de ensayo, materiales, difusión')+
+        '<div class="aviso aviso-ambar">'+ic('escudo',15)+'<span>Si trabajas desde tu casa, en el siguiente paso puedes publicar solo la colonia en vez de tu domicilio.</span></div>';
+    }
+    return '<p class="eyebrow" style="margin-bottom:14px">Campos para iniciativas y programas</p>'+
+      campo('wprogramas','Actividades que incluye',W.programas,'Feria, concurso, verbena')+
+      campo('wfigura','Alcance o participantes',W.figura,'12 cuadrillas, 3 pueblos')+
+      campo('whorario','Periodicidad',W.horario,'Anual, en septiembre');
+  }
+  // paso 4
+  return '<div class="campo"><label>Ubicación <span class="ayuda">— arrastra o toca el mapa para colocar el punto</span></label>'+
+    '<div class="mapa-mini" id="miniMapa"><svg id="miniSvg" viewBox="'+(BBOX.x0-18)+' '+(BBOX.y0-18)+' '+(BBOX.w+36)+' '+(BBOX.h+36)+'" preserveAspectRatio="xMidYMid meet">'+
+      '<path d="'+ruta(LIMITE)+'" fill="#143355" stroke="#9DC7F0" stroke-width="1.6" vector-effect="non-scaling-stroke"/>'+
+      '<path d="'+ruta(SUELO_CONSERVACION)+'" fill="#0F3B57" opacity=".8"/>'+
+      VIALIDADES.map(function(v){ return '<path d="'+ruta(v.v,false)+'" fill="none" stroke="#8FB6DC" stroke-opacity=".45" stroke-width="1.2" vector-effect="non-scaling-stroke"/>'; }).join('')+
+      LUGARES.filter(function(l){return l.g;}).map(function(l){
+        return '<circle cx="'+px(l.lon).toFixed(1)+'" cy="'+py(l.lat).toFixed(1)+'" r="3" fill="#FFB04D" opacity=".55"/>';
+      }).join('')+
+    '</svg><div class="mini-nota mono" id="miniCoord"></div></div></div>'+
+    '<div class="fila-campos">'+
+      campoSel('wcol','Colonia o pueblo',W.col,LUGARES.map(function(l){return l.n;}))+
+      '<div class="campo"><label>Precisión que se publica</label>'+
+      '<div class="pildoras"><button class="pildora '+(!W.aprox?'on':'')+'" data-aprox="0">Punto exacto</button>'+
+      '<button class="pildora '+(W.aprox?'on naranja':'')+'" data-aprox="1">Centro de la colonia</button></div></div>'+
+    '</div>'+
+    '<div class="aviso aviso-ambar" style="margin-bottom:18px">'+ic('escudo',15)+
+      '<span><b>Tu dirección es tuya.</b> Con “centro de la colonia” el mapa muestra un punto aproximado en un radio de 400 m y la coordenada exacta nunca sale en las descargas abiertas.</span></div>'+
+    '<div class="fila-campos">'+
+      campo('wcorreo','Correo de contacto',W.correo,'nombre@correo.com')+
+      campo('wtel','Teléfono',W.tel,'55 0000 0000')+
+    '</div>'+
+    '<div class="fila-campos">'+
+      campo('wweb','Sitio o red social',W.web,'@tucuenta')+
+      campoSel('wvis','Quién ve tu contacto',W.vis===''?'':VISIBILIDAD[W.vis],['Público','Solo usuarios registrados','Oculto'])+
+    '</div>'+
+    '<div class="resumen" style="margin-top:6px">'+
+      '<div class="resumen-fila"><span>Categoría</span><b>'+(W.cat?catPorId[W.cat].n:'—')+'</b></div>'+
+      '<div class="resumen-fila"><span>Nombre</span><b>'+esc(W.n||'—')+'</b></div>'+
+      '<div class="resumen-fila"><span>Comunidades</span><b>'+(W.com.size?Array.from(W.com).map(function(c){return comPorId[c].n;}).join(', '):'—')+'</b></div>'+
+      '<div class="resumen-fila"><span>Coordenadas</span><b class="mono">'+W.lat.toFixed(4)+', '+W.lon.toFixed(4)+'</b></div>'+
+    '</div>'+
+    '<label class="opcion" style="margin-top:14px;padding:10px 0" id="wacepta">'+
+      '<span class="caja">'+ic('palomita',11)+'</span>'+
+      '<span class="opcion-txt">Acepto el aviso de privacidad y que la información no sensible de mi ficha se publique bajo licencia CC BY 4.0.</span></label>';
+}
+
+function campo(id,etq,val,ph){
+  return '<div class="campo"><label for="'+id+'">'+etq+'</label>'+
+    '<input class="input" id="'+id+'" value="'+esc(val||'')+'" placeholder="'+esc(ph||'')+'"></div>';
+}
+function campoSel(id,etq,val,ops){
+  return '<div class="campo"><label for="'+id+'">'+etq+'</label><select class="input" id="'+id+'">'+
+    ops.map(function(o){ return '<option '+(val===o?'selected':'')+'>'+(o||'Sin especificar')+'</option>'; }).join('')+
+    '</select></div>';
+}
+
+function enlazarPaso(velo){
+  $$('[data-tipo]',velo).forEach(function(b){
+    b.addEventListener('click',function(){ W.cat=b.dataset.tipo; pintarAsistente(); });
+  });
+  const li = function(id,k){ const e=$('#'+id,velo); if(e) e.addEventListener('input',function(){ W[k]=e.value; }); };
+  li('wn','n'); li('wdis','dis'); li('wobra','obra'); li('wanio','anio');
+  li('waforo','aforo'); li('whorario','horario'); li('wintegrantes','integrantes');
+  li('wprogramas','programas'); li('wcorreo','correo'); li('wtel','tel'); li('wweb','web');
+  const wf = $('#wfigura',velo); if(wf) wf.addEventListener('input',function(){ W.figura=wf.value; });
+  const wd = $('#wdesc',velo);
+  if(wd) wd.addEventListener('input',function(){ W.desc=wd.value; $('#cont').textContent=wd.value.length+'/500'; });
+  const sel = function(id,k){ const e=$('#'+id,velo); if(e) e.addEventListener('change',function(){ W[k]=e.value==='Sin especificar'?'':e.value; }); };
+  sel('wing','ing'); sel('wacceso','acceso'); sel('waccesibilidad','accesibilidad');
+  sel('wfigura','figura'); sel('wcol','col');
+  const wv = $('#wvis',velo);
+  if(wv) wv.addEventListener('change',function(){
+    W.vis = wv.value==='Público'?'publico':wv.value==='Oculto'?'oculto':'registrados';
+  });
+  $$('[data-com]',velo).forEach(function(b){
+    b.addEventListener('click',function(){
+      const k=b.dataset.com;
+      if(W.com.has(k)) W.com.delete(k); else W.com.add(k);
+      b.classList.toggle('on');
+    });
+  });
+  $$('[data-form]',velo).forEach(function(b){
+    b.addEventListener('click',function(){ W.form=b.dataset.form; $$('[data-form]',velo).forEach(function(x){x.classList.remove('on','naranja');}); b.classList.add('on','naranja'); });
+  });
+  $$('[data-aprox]',velo).forEach(function(b){
+    b.addEventListener('click',function(){ W.aprox = b.dataset.aprox==='1'; pintarAsistente(); });
+  });
+  const ac = $('#wacepta',velo);
+  if(ac){
+    if(W.acepta) ac.classList.add('on');
+    ac.addEventListener('click',function(){ W.acepta=!W.acepta; ac.classList.toggle('on'); });
+  }
+  const mini = $('#miniMapa',velo);
+  if(mini){
+    const colocar = function(e){
+      const g = miniGeom(mini);
+      const wx = (e.clientX - g.r.left - g.ox)/g.k + g.vx;
+      const wy = (e.clientY - g.r.top  - g.oy)/g.k + g.vy;
+      W.lon = wx/KX - 99.31;
+      W.lat = 19.33 - wy/KY;
+      pinMini(velo);
+    };
+    mini.addEventListener('click',colocar);
+    setTimeout(function(){ pinMini(velo); },330);
+  }
+}
+
+/* Geometría del mapa mini: viewBox ajustado con xMidYMid meet */
+function miniGeom(mini){
+  const r = mini.getBoundingClientRect();
+  const vx = BBOX.x0-18, vy = BBOX.y0-18, vw = BBOX.w+36, vh = BBOX.h+36;
+  const k = Math.min((r.width||300)/vw, (r.height||210)/vh);
+  return {r:r, vx:vx, vy:vy, k:k, ox:((r.width||300)-vw*k)/2, oy:((r.height||210)-vh*k)/2};
+}
+function pinMini(velo){
+  const mini = $('#miniMapa',velo||document);
+  if(!mini) return;
+  const g = miniGeom(mini);
+  const x = (px(W.lon)-g.vx)*g.k + g.ox;
+  const y = (py(W.lat)-g.vy)*g.k + g.oy;
+  $$('.mini-pin,.mini-halo',mini).forEach(function(e){ e.remove(); });
+  if(W.aprox){
+    const diam = Math.max(18, 2*(0.4*KY/111)*g.k); /* radio real de 400 m */
+    const h = document.createElement('div');
+    h.className='mini-halo';
+    h.style.cssText='left:'+x+'px;top:'+y+'px;width:'+diam.toFixed(0)+'px;height:'+diam.toFixed(0)+'px';
+    mini.appendChild(h);
+  }
+  const d = document.createElement('div');
+  d.className='mini-pin';
+  d.style.cssText='left:'+x+'px;top:'+y+'px';
+  d.innerHTML = ic('pin',26);
+  mini.appendChild(d);
+  $('#miniCoord',mini).textContent = W.lat.toFixed(4)+', '+W.lon.toFixed(4)+(W.aprox?'  ·  aproximada':'  ·  exacta');
+}
+
+function validaPaso(){
+  if(W.paso===0 && !W.cat){ brindis('Elige una categoría para continuar.','error'); return false; }
+  if(W.paso===1){
+    if(!W.n.trim()){ brindis('El nombre es obligatorio.','error'); return false; }
+    if(!W.desc.trim()){ brindis('Escribe en pocas líneas qué haces.','error'); return false; }
+    if(!W.com.size){ brindis('Elige al menos una comunidad temática.','error'); return false; }
+    if(!W.form){ brindis('Indica tu nivel de formalidad.','error'); return false; }
+  }
+  return true;
+}
+
+function enviarBorrador(){
+  if(!W.acepta){ brindis('Falta aceptar el aviso de privacidad.','error'); return; }
+  const f = F({
+    id:'TLP-'+String(SIG_ID++).padStart(4,'0'),
+    n:W.n.trim(), cat:W.cat, form:W.form, lon:W.lon, lat:W.lat, col:W.col,
+    dis:W.dis? W.dis.split(',').map(function(s){return s.trim();}) : ['Sin especificar'],
+    obra:W.obra||'Sin especificar', anio:parseInt(W.anio,10)||new Date().getFullYear(),
+    desc:W.desc.trim(), com:Array.from(W.com), ing:W.ing||'Prefiere no decirlo',
+    contacto:{correo:W.correo,tel:W.tel,web:W.web,vis:W.vis},
+    especificos:{aforo:W.aforo,acceso:W.acceso,horario:W.horario,accesibilidad:W.accesibilidad,
+                 integrantes:W.integrantes,figura:W.figura,programas:W.programas},
+    aprox:W.aprox, estado:'pendiente',
+    motivo:'Registro nuevo · sin verificar',
+    historial:[{q:'Tú ('+rolPorId[S.rol].n+')',f:hoy(),t:'Autorregistro enviado. Espera revisión.',tipo:'alta'}]
+  });
+  S.pendientes.push(f);
+  cerrarModal();
+  brindis('Enviaste “'+f.n+'” a revisión. La moderación responde en 48 horas.','exito');
+  dibujarNav(); dibujarRiel(); dibujarMapa();
+  if(S.rol==='moderador'||S.rol==='admin'){ abrirFicha(f.id); volarA(f.lon,f.lat,9); }
+}
+
+/* ---------- 20. Sugerir edición y reportar ---------- */
+function modalSugerir(f){
+  const campos = ['Nombre','Descripción','Horario','Aforo','Contacto','Ubicación','Necesidades'];
+  abrirModal('<div class="modal-cab"><span style="color:var(--tezontle)" data-ic="lapiz" data-ic-size="20"></span>'+
+    '<div style="flex:1"><h3>Sugerir una edición</h3><p>'+esc(f.n)+' · '+f.id+'</p></div>'+
+    '<button class="btn-g" style="padding:6px" onclick="cerrarModal()" data-ic="equis" data-ic-size="18" aria-label="Cerrar"></button></div>'+
+    '<div class="modal-cpo">'+
+      campoSel('sCampo','Campo que quieres corregir','',campos)+
+      campo('sValor','Valor correcto','','Escribe cómo debería quedar')+
+      '<div class="campo"><label for="sNota">Por qué lo sabes</label>'+
+      '<textarea class="input" id="sNota" rows="2" placeholder="Ayuda a la moderación a verificar más rápido."></textarea></div>'+
+      '<div class="aviso aviso-azul">'+ic('info',15)+'<span>Tu sugerencia no modifica la ficha directamente: entra a la cola editorial y queda firmada con tu nombre en el historial.</span></div>'+
+    '</div>'+
+    '<div class="modal-pie"><button class="btn btn-g" onclick="cerrarModal()">Cancelar</button>'+
+    '<button class="btn btn-p" style="margin-left:auto" id="sEnviar">Enviar sugerencia</button></div>','angosto');
+
+  $('#sEnviar').addEventListener('click',function(){
+    const c = $('#sCampo').value, v = $('#sValor').value.trim();
+    if(!v){ brindis('Escribe el valor correcto.','error'); return; }
+    S.ediciones.push({id:'ED-'+(117+S.ediciones.length),ficha:f.id,campo:c,antes:'(valor actual)',ahora:v,
+      quien:'Tú ('+rolPorId[S.rol].n+')',cuando:hoy(),nota:$('#sNota').value||'Sin nota.'});
+    cerrarModal();
+    brindis('Enviaste tu sugerencia a la cola editorial.','exito');
+    dibujarNav();
+  });
+}
+
+function modalReportar(f){
+  abrirModal('<div class="modal-cab"><span style="color:var(--cempa)" data-ic="bandera" data-ic-size="20"></span>'+
+    '<div style="flex:1"><h3>Reportar esta ficha</h3><p>'+esc(f.n)+' · '+f.id+'</p></div>'+
+    '<button class="btn-g" style="padding:6px" onclick="cerrarModal()" data-ic="equis" data-ic-size="18" aria-label="Cerrar"></button></div>'+
+    '<div class="modal-cpo">'+
+      campoSel('rTipo','Qué ocurre','',['Registro duplicado','Dato erróneo','Contenido inapropiado','El actor ya no existe'])+
+      '<div class="campo"><label for="rNota">Cuéntanos más</label>'+
+      '<textarea class="input" id="rNota" rows="3" placeholder="Entre más específico, más rápido se resuelve."></textarea></div>'+
+    '</div>'+
+    '<div class="modal-pie"><button class="btn btn-g" onclick="cerrarModal()">Cancelar</button>'+
+    '<button class="btn btn-n" style="margin-left:auto" id="rEnviar">Enviar reporte</button></div>','angosto');
+
+  $('#rEnviar').addEventListener('click',function(){
+    S.reportes.push({id:'RP-0'+(43+S.reportes.length),ficha:f.id,tipo:$('#rTipo').value,
+      quien:'Tú ('+rolPorId[S.rol].n+')',cuando:hoy(),nota:$('#rNota').value||'Sin detalle.'});
+    cerrarModal();
+    brindis('Reporte enviado. La moderación lo revisa en 48 horas.','exito');
+    dibujarNav();
+  });
+}
+
+/* ---------- 21. Roles de la demostración ---------- */
+function ponerRol(id){
+  S.rol = id;
+  const r = rolPorId[id];
+  $('#rolAvatar').textContent = r.ab;
+  $('#rolNombre').textContent = r.n;
+  dibujarNav(); dibujarRiel(); dibujarMapa();
+  if(S.sel) dibujarFicha();
+  if(S.vista==='moderacion') dibujarModeracion();
+  if(S.vista==='directorio') dibujarDirectorio();
+}
+function modalRol(){
+  abrirModal('<div class="modal-cab"><span style="color:var(--azul)" data-ic="usuarios" data-ic-size="20"></span>'+
+    '<div style="flex:1"><h3>Cambia de rol para probar la demo</h3><p>Los permisos del TdR aplicados a la interfaz.</p></div>'+
+    '<button class="btn-g" style="padding:6px" onclick="cerrarModal()" data-ic="equis" data-ic-size="18" aria-label="Cerrar"></button></div>'+
+    '<div class="modal-cpo"><div class="rejilla" style="gap:10px">'+
+    ROLES.map(function(r){
+      return '<button class="opt-tipo '+(S.rol===r.id?'on':'')+'" data-rol="'+r.id+'" style="flex-direction:row;align-items:center;gap:12px">'+
+        '<span class="opt-tipo-ic" style="background:'+(r.id==='visitante'?'#8B9BAF':r.id==='usuario'?'#1668D9':r.id==='moderador'?'#0B3B7A':'#E2571F')+'">'+
+        ic(r.id==='moderador'?'escudo':r.id==='admin'?'ajustes':'usuario',17)+'</span>'+
+        '<span style="flex:1;text-align:left"><b style="display:block">'+r.n+'</b><small>'+r.d+'</small></span>'+
+        (S.rol===r.id?'<span style="color:var(--azul)">'+ic('palomitaCirculo',18)+'</span>':'')+'</button>';
+    }).join('')+'</div></div>','angosto');
+  $$('[data-rol]').forEach(function(b){
+    b.addEventListener('click',function(){ ponerRol(b.dataset.rol); cerrarModal(); brindis('Ahora navegas como '+rolPorId[b.dataset.rol].n+'.',''); });
+  });
+}
+
+
+/* ---------- 22. Pantalla de acceso ---------- */
+const CLAVE = 'Tlalpan2026!';
+
+function curvasAcceso(){
+  const g = $('#curvasAcceso');
+  if(!g) return;
+  let h='';
+  for(let i=0;i<15;i++){
+    const r = 60 + i*46;
+    let d='';
+    for(let a=0;a<=360;a+=9){
+      const rad = a*Math.PI/180;
+      const rr = r * (1 + 0.13*Math.sin(rad*3 + i*0.55) + 0.07*Math.cos(rad*5 - i*0.3));
+      const x = 470 + rr*1.12*Math.cos(rad);
+      const y = 500 + rr*0.92*Math.sin(rad);
+      d += (a?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+    }
+    h += '<path d="'+d+'Z" opacity="'+(0.55 - i*0.028).toFixed(3)+'"/>';
+  }
+  g.innerHTML = h;
+  g.style.transformOrigin='470px 500px';
+  g.animate(
+    [{transform:'rotate(0deg) scale(1)'},{transform:'rotate(6deg) scale(1.05)'},{transform:'rotate(0deg) scale(1)'}],
+    {duration:34000, iterations:Infinity, easing:'ease-in-out'}
+  );
+}
+
+function contar(id,fin){
+  const el = $(id); let n=0;
+  const paso = Math.max(1,Math.round(fin/28));
+  const t = setInterval(function(){
+    n += paso;
+    if(n>=fin){ n=fin; clearInterval(t); }
+    el.textContent = n;
+  },34);
+}
+
+function intentarEntrar(){
+  const v = $('#claveAcceso').value.trim();
+  if(v !== CLAVE){
+    $('#errorAcceso').classList.remove('oculto');
+    $('#claveAcceso').focus();
+    return;
+  }
+  $('#errorAcceso').classList.add('oculto');
+  $('#acceso').classList.add('fuera');
+  $('#app').classList.add('viva');
+  setTimeout(function(){ $('#acceso').style.display='none'; },520);
+  iniciarApp();
+}
+
+/* ---------- 23. Interacción del mapa ---------- */
+function interaccionMapa(){
+  const svg = $('#svgMapa'), lienzo = $('#lienzo');
+  const punteros = new Map();
+  let ultimo=null, movido=0, distIni=0, uppIni=0;
+
+  svg.addEventListener('pointerdown',function(e){
+    punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    svg.setPointerCapture(e.pointerId);
+    if(punteros.size===1){ ultimo={x:e.clientX,y:e.clientY}; movido=0; svg.classList.add('arrastrando'); }
+    if(punteros.size===2){
+      const p = Array.from(punteros.values());
+      distIni = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+      uppIni = S.vista_mapa.upp;
+    }
+  });
+  svg.addEventListener('pointermove',function(e){
+    if(!punteros.has(e.pointerId)) return;
+    punteros.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(punteros.size===2){
+      const p = Array.from(punteros.values());
+      const d = Math.hypot(p[0].x-p[1].x, p[0].y-p[1].y);
+      if(distIni>0){
+        S.vista_mapa.upp = Math.min(UPP_BASE*1.6, Math.max(UPP_BASE/48, uppIni*distIni/d));
+        dibujarMapa();
+      }
+      return;
+    }
+    if(!ultimo) return;
+    const dx = e.clientX-ultimo.x, dy = e.clientY-ultimo.y;
+    movido += Math.abs(dx)+Math.abs(dy);
+    S.vista_mapa.cx -= dx*S.vista_mapa.upp;
+    S.vista_mapa.cy -= dy*S.vista_mapa.upp;
+    ultimo = {x:e.clientX,y:e.clientY};
+    dibujarMapa();
+  });
+  const soltar = function(e){
+    punteros.delete(e.pointerId);
+    if(punteros.size===0){
+      svg.classList.remove('arrastrando');
+      if(movido<5 && S.sel) cerrarFicha();
+      ultimo=null;
+    }
+  };
+  svg.addEventListener('pointerup',soltar);
+  svg.addEventListener('pointercancel',soltar);
+  svg.addEventListener('pointerleave',soltar);
+
+  lienzo.addEventListener('wheel',function(e){
+    e.preventDefault();
+    const r = lienzo.getBoundingClientRect();
+    zoom(e.deltaY<0? 1.22 : 1/1.22, e.clientX-r.left, e.clientY-r.top);
+  },{passive:false});
+
+  $('#btnMas').addEventListener('click',function(){ zoom(1.5); });
+  $('#btnMenos').addEventListener('click',function(){ zoom(1/1.5); });
+  $('#btnCentrar').addEventListener('click',function(){ encuadrar(); });
+  $('#btnEncuadre').addEventListener('click',function(){ encuadrar(); });
+}
+
+/* ---------- 24. Arranque ---------- */
+function iniciarApp(){
+  pintarIconos(document);
+  dibujarNav();
+  dibujarRiel();
+  dibujarLeyenda();
+  encuadrar();
+  interaccionMapa();
+  ponerRol(S.rol);
+
+  $('#btnRegistrar').addEventListener('click',abrirAsistente);
+  $('#btnRol').addEventListener('click',modalRol);
+  $('#btnLimpiar').addEventListener('click',limpiarFiltros);
+  $('#buscaGlobal').addEventListener('input',function(e){
+    S.q = e.target.value;
+    if(S.vista==='mapa'){ dibujarMapa(); } else if(S.vista==='directorio'){ dibujarDirectorio(); }
+  });
+  $('#buscaGlobal').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      const v = visibles();
+      if(v.length){ abrirFicha(v[0].id); volarA(v[0].lon,v[0].lat,9); }
+    }
+  });
+
+  const movil = function(){ return window.innerWidth<=980; };
+  const ajustar = function(){
+    $('#btnRiel').classList.toggle('oculto',!movil());
+    $('#btnCerrarRiel').style.display = movil()?'grid':'none';
+    if(!movil()) $('#riel').classList.remove('abierto');
+  };
+  ajustar();
+  $('#btnRiel').addEventListener('click',function(){ $('#riel').classList.toggle('abierto'); });
+  $('#btnCerrarRiel').addEventListener('click',function(){ $('#riel').classList.remove('abierto'); });
+
+  let t=null;
+  window.addEventListener('resize',function(){
+    ajustar();
+    clearTimeout(t);
+    t = setTimeout(function(){ if(S.vista==='mapa') dibujarMapa(); },120);
+  });
+
+  document.addEventListener('keydown',function(e){
+    if(e.target.matches('input,textarea,select')) return;
+    if(e.key==='/'){ e.preventDefault(); $('#buscaGlobal').focus(); }
+    if(e.key==='+'||e.key==='='){ zoom(1.4); }
+    if(e.key==='-'){ zoom(1/1.4); }
+    if(e.key==='Escape' && S.sel) cerrarFicha();
+  });
+
+  setTimeout(function(){
+    brindis('Prototipo con datos simulados. Cambia de rol arriba a la derecha para ver los permisos del TdR.','');
+  },900);
+}
+
+/* ---------- 25. Enlaces de la pantalla de acceso ---------- */
+document.addEventListener('DOMContentLoaded',function(){
+  pintarIconos(document);
+  curvasAcceso();
+  contar('#cifra1', FICHAS.length);
+  contar('#cifra2', LUGARES.filter(function(l){return l.g;}).length);
+  contar('#cifra3', COMUNIDADES.length);
+
+  $('#btnEntrar').addEventListener('click',intentarEntrar);
+  $('#claveAcceso').addEventListener('keydown',function(e){ if(e.key==='Enter') intentarEntrar(); });
+  $('#correoAcceso').addEventListener('keydown',function(e){ if(e.key==='Enter') $('#claveAcceso').focus(); });
+  $('#btnAutollenar').addEventListener('click',function(){
+    $('#claveAcceso').value = CLAVE;
+    $('#errorAcceso').classList.add('oculto');
+    $('#btnEntrar').focus();
+  });
+  $('#btnVerClave').addEventListener('click',function(){
+    const i = $('#claveAcceso');
+    const ver = i.type==='password';
+    i.type = ver?'text':'password';
+    $('#btnVerClave').innerHTML = ic(ver?'ojoTachado':'ojo',17);
+  });
+  $('#btnGoogle').addEventListener('click',function(){
+    $('#claveAcceso').value = CLAVE;
+    brindis('En producción esto abre el consentimiento de Google y crea la cuenta en Keycloak.','');
+    setTimeout(intentarEntrar,700);
+  });
+});
+
+</script>
+</body>
+</html>
