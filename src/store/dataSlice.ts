@@ -2,11 +2,6 @@ import type { StateCreator } from 'zustand'
 import type { AppState } from '@/store'
 import type { Ficha, Pendiente } from '@/types/ficha'
 import type { Edicion, Reporte } from '@/types/moderation'
-import { FICHAS } from '@/data/seed/fichas.seed'
-import { PENDIENTES } from '@/data/seed/pendientes.seed'
-import { EDICIONES } from '@/data/seed/ediciones.seed'
-import { REPORTES } from '@/data/seed/reportes.seed'
-import { nextSeqFromExisting } from '@/lib/ids'
 
 /**
  * Fuente única de fichas/pendientes/ediciones/reportes — la leen Mapa,
@@ -16,7 +11,10 @@ import { nextSeqFromExisting } from '@/lib/ids'
  * `services/`, no aquí.
  */
 export interface DataSlice {
+  /** Lugares del DENUE de las entidades ya abiertas, más los registrados en la app. */
   fichas: Ficha[]
+  /** Claves de entidad cuyos lugares ya están en `fichas`. */
+  entidadesCargadas: ReadonlySet<string>
   pendientes: Pendiente[]
   /** Solicitudes rechazadas, con su motivo — auditable en vez de simplemente descartadas. */
   rechazadas: Pendiente[]
@@ -29,6 +27,7 @@ export interface DataSlice {
   removePendiente: (id: string) => void
   addRechazada: (ficha: Pendiente) => void
   addFicha: (ficha: Ficha) => void
+  agregarEntidades: (nuevas: ReadonlyMap<string, Ficha[]>) => void
   updateFicha: (id: string, patch: Partial<Ficha> | ((ficha: Ficha) => Ficha)) => void
   addEdicion: (edicion: Edicion) => void
   removeEdicion: (id: string) => void
@@ -36,15 +35,14 @@ export interface DataSlice {
   updateReporte: (id: string, patch: Partial<Reporte>) => void
 }
 
-const SEED_IDS = [...FICHAS, ...PENDIENTES].map((f) => f.id)
-
 export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, get) => ({
-  fichas: FICHAS,
-  pendientes: PENDIENTES,
+  fichas: [],
+  entidadesCargadas: new Set(),
+  pendientes: [],
   rechazadas: [],
-  ediciones: EDICIONES,
-  reportes: REPORTES,
-  nextFichaSeq: nextSeqFromExisting(SEED_IDS),
+  ediciones: [],
+  reportes: [],
+  nextFichaSeq: 1,
 
   takeNextFichaSeq: () => {
     const seq = get().nextFichaSeq
@@ -56,6 +54,15 @@ export const createDataSlice: StateCreator<AppState, [], [], DataSlice> = (set, 
   removePendiente: (id) => set((s) => ({ pendientes: s.pendientes.filter((p) => p.id !== id) })),
   addRechazada: (ficha) => set((s) => ({ rechazadas: [...s.rechazadas, ficha] })),
   addFicha: (ficha) => set((s) => ({ fichas: [...s.fichas, ficha] })),
+  agregarEntidades: (nuevas) =>
+    set((s) => {
+      const faltan = [...nuevas].filter(([id]) => !s.entidadesCargadas.has(id))
+      if (faltan.length === 0) return s
+      return {
+        fichas: s.fichas.concat(...faltan.map(([, fichas]) => fichas)),
+        entidadesCargadas: new Set([...s.entidadesCargadas, ...faltan.map(([id]) => id)]),
+      }
+    }),
   updateFicha: (id, patch) =>
     set((s) => ({
       fichas: s.fichas.map((f) =>

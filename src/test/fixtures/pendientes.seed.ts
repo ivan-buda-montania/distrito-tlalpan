@@ -1,6 +1,7 @@
+import { TLALPAN } from '@/lib/municipio'
 import type { Pendiente } from '@/types/ficha'
 
-export const PENDIENTES: Pendiente[] = [
+const DEMO: Omit<Pendiente, 'municipio'>[] = [
   {
     id: 'TLP-0027',
     nombre: 'Foro Alterno La Bodeguita',
@@ -113,3 +114,5 @@ export const PENDIENTES: Pendiente[] = [
     ],
   },
 ]
+
+export const PENDIENTES: Pendiente[] = DEMO.map((p) => ({ ...p, municipio: TLALPAN }))

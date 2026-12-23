@@ -1,7 +1,13 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { VISIBILIDAD_LABEL, type Visibilidad } from '@/types/taxonomy'
+import type { Visibilidad } from '@/types/taxonomy'
 
 const OPCIONES: Visibilidad[] = ['publico', 'registrados', 'oculto']
+
+const LABEL: Record<Visibilidad, string> = {
+  publico: 'Todos',
+  registrados: 'Solo personas con cuenta',
+  oculto: 'Solo quienes cuidan el mapa',
+}
 
 export function VisibilitySelect({
   value,
@@ -12,13 +18,13 @@ export function VisibilitySelect({
 }) {
   return (
     <Select value={value} onValueChange={(v) => onChange(v as Visibilidad)}>
-      <SelectTrigger className="w-full">
+      <SelectTrigger className="w-full" aria-label="¿Quién puede ver estos datos?">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         {OPCIONES.map((o) => (
           <SelectItem key={o} value={o}>
-            {VISIBILIDAD_LABEL[o]}
+            {LABEL[o]}
           </SelectItem>
         ))}
       </SelectContent>

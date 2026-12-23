@@ -1,132 +1,88 @@
-import { NavLink } from 'react-router-dom'
-import { Compass, Lock, Search, Plus, ChevronDown, Sun, Moon, Monitor } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Compass, Search, Plus, ChevronDown } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { useAppStore } from '@/store'
-import { NAV_ITEMS } from '@/shared/nav'
+import { useBusqueda } from '@/hooks/useBusqueda'
+import { NAV_ITEMS, RUTAS_INTERNAS } from '@/shared/nav'
 import { ROLE_BY_ID } from '@/types/role'
-import type { Theme } from '@/store/uiSlice'
-
-const THEME_CYCLE: Record<Theme, Theme> = {
-  light: 'dark',
-  dark: 'system',
-  system: 'light',
-}
-
-const THEME_ICON: Record<Theme, React.ComponentType<{ className?: string }>> = {
-  light: Sun,
-  dark: Moon,
-  system: Monitor,
-}
 
 export function TopNav() {
   const role = useAppStore((s) => s.role)
-  const theme = useAppStore((s) => s.theme)
-  const setTheme = useAppStore((s) => s.setTheme)
   const openModal = useAppStore((s) => s.openModal)
-  const query = useAppStore((s) => s.query)
-  const setQuery = useAppStore((s) => s.setQuery)
-  const pendientes = useAppStore((s) => s.pendientes)
-  const ediciones = useAppStore((s) => s.ediciones)
-  const reportes = useAppStore((s) => s.reportes)
+  const [busqueda, setBusqueda] = useBusqueda()
+  const { pathname } = useLocation()
 
+  const esInterna = RUTAS_INTERNAS.some((r) => pathname.startsWith(r))
   const roleMeta = ROLE_BY_ID[role]
-  const ThemeIcon = THEME_ICON[theme]
-  const pendientesConteo =
-    pendientes.length + ediciones.length + reportes.filter((r) => r.estado === 'abierto').length
 
   return (
-    <header className="flex h-15 shrink-0 items-center gap-3.5 border-b border-border bg-card px-4">
-      <div className="flex h-8 items-center gap-2.5 border-r border-border pr-3.5">
-        <div className="grid size-7.5 shrink-0 place-items-center rounded-[9px] bg-gradient-to-br from-brand-basalto via-brand-azul to-brand-tezontle text-white shadow-sm">
-          <Compass className="size-4" />
-        </div>
-        <div className="hidden leading-tight sm:block">
-          <strong className="block text-[13.5px] font-bold tracking-tight">
-            Cartografía Creativa
-          </strong>
-          <span className="font-mono-label block text-[9.5px] text-muted-foreground">
-            Distrito Tlalpan
-          </span>
-        </div>
-      </div>
+    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3 sm:gap-4 sm:px-5">
+      <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label="Ir al inicio">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-azul text-white">
+          <Compass className="size-5" />
+        </span>
+        <span className="hidden leading-tight md:block">
+          <strong className="block text-base font-bold tracking-tight">Cartografía Creativa</strong>
+          <span className="block text-xs text-muted-foreground">Distrito Tlalpan</span>
+        </span>
+      </Link>
 
-      <nav className="ml-1.5 flex gap-0.5" aria-label="Secciones">
-        {NAV_ITEMS.map((item) => {
-          const locked = item.roles ? !item.roles.includes(role) : false
-          const Icon = locked ? Lock : item.icon
-          const mostrarConteo = item.id === 'moderacion' && !locked && pendientesConteo > 0
-          return (
-            <NavLink
-              key={item.id}
-              to={item.path}
-              className={({ isActive }) =>
-                `flex items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
-                  isActive
-                    ? 'bg-accent text-foreground font-semibold'
-                    : 'text-muted-foreground hover:bg-accent hover:text-foreground'
-                } ${locked ? 'opacity-50' : ''}`
-              }
-            >
-              <Icon className="size-3.75" />
-              <span className="hidden sm:inline">{item.label}</span>
-              {mostrarConteo && (
-                <span className="font-mono-label min-w-4 rounded-full bg-brand-tezontle px-1.25 text-center text-[10px] font-semibold text-white">
-                  {pendientesConteo}
-                </span>
-              )}
-            </NavLink>
-          )
-        })}
+      <nav className="flex gap-1" aria-label="Secciones">
+        {NAV_ITEMS.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            end
+            className={({ isActive }) =>
+              `flex h-11 items-center gap-2 rounded-full px-3 text-base font-semibold transition-colors sm:px-4 ${
+                isActive ? 'bg-primary/10 text-brand-azul-700' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
+              }`
+            }
+          >
+            <item.icon className="hidden size-5 sm:block" />
+            {item.label}
+          </NavLink>
+        ))}
       </nav>
 
-      <div className="ml-auto flex max-w-100 flex-1 items-center gap-2 rounded-[10px] border border-border bg-background px-2.5 h-9">
-        <Search className="size-3.75 text-muted-foreground" />
-        <Input
-          type="search"
-          placeholder="Buscar actor, disciplina, colonia…"
-          aria-label="Buscar en el mapa"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-auto border-0 bg-transparent p-0 text-[13px] shadow-none focus-visible:ring-0"
-        />
-      </div>
+      <div className="ml-auto flex min-w-0 items-center gap-3">
+        {esInterna && (
+          <>
+            <div className="hidden h-9 w-64 items-center gap-2 rounded-[10px] border border-border bg-background px-2.5 md:flex">
+              <Search className="size-3.75 text-muted-foreground" />
+              <Input
+                type="search"
+                placeholder="Buscar actor, disciplina, colonia…"
+                aria-label="Buscar"
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                className="h-auto border-0 bg-transparent p-0 text-[13px] shadow-none focus-visible:ring-0"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => openModal('roleSwitcher')}
+              aria-label="Cambiar rol de la demostración"
+              className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-2 text-xs font-semibold hover:bg-accent"
+            >
+              {roleMeta.nombre}
+              <ChevronDown className="size-3.5 text-muted-foreground" />
+            </button>
+          </>
+        )}
 
-      <Button
-        size="sm"
-        onClick={() => openModal('wizard')}
-        className="bg-brand-tezontle text-white hover:bg-brand-tezontle/90"
-      >
-        <Plus className="size-4" />
-        <span className="hidden sm:inline">Registrar ficha</span>
-      </Button>
-
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label="Cambiar tema"
-        onClick={() => setTheme(THEME_CYCLE[theme])}
-      >
-        <ThemeIcon className="size-4" />
-      </Button>
-
-      <button
-        type="button"
-        onClick={() => openModal('roleSwitcher')}
-        aria-label="Cambiar rol de la demostración"
-        className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-2.25 hover:border-muted-foreground/40"
-      >
-        <span className="font-mono-label grid size-6.5 place-items-center rounded-full bg-gradient-to-br from-brand-azul to-brand-tezontle text-[10.5px] font-semibold text-white">
-          {roleMeta.abreviatura}
-        </span>
-        <span className="hidden text-left leading-tight md:block">
-          <b className="block text-xs font-semibold">{roleMeta.nombre}</b>
-          <span className="font-mono-label block text-[9px] text-muted-foreground">
-            rol de demo
+        <button
+          type="button"
+          onClick={() => openModal('wizard')}
+          aria-label="Agregar un lugar"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand-alerta px-3 text-base font-semibold text-white transition-colors hover:bg-brand-alerta/90 sm:px-5"
+        >
+          <Plus className="size-5" />
+          <span>
+            Agregar<span className="hidden sm:inline"> un lugar</span>
           </span>
-        </span>
-        <ChevronDown className="size-3.5 text-muted-foreground" />
-      </button>
+        </button>
+      </div>
     </header>
   )
 }

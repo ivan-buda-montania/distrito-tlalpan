@@ -28,8 +28,8 @@ export function CategoryBarChart() {
               style={{ width: `${f.pct}%`, backgroundColor: f.color }}
             />
           </div>
-          <span className="font-mono-label w-5 shrink-0 text-right text-[12px] text-muted-foreground">
-            {f.n}
+          <span className="font-mono-label w-12 shrink-0 text-right text-[12px] text-muted-foreground">
+            {f.n.toLocaleString('es-MX')}
           </span>
         </div>
       ))}

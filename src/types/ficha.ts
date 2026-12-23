@@ -44,19 +44,43 @@ export interface HistorialEntry {
 
 export type EstadoFicha = 'publicado' | 'pendiente'
 
+/** Municipio (o alcaldía) con su clave INEGI de 5 dígitos. */
+export interface Municipio {
+  clave: string
+  nombre: string
+  entidad: string
+}
+
+/** Datos propios del Directorio Estadístico Nacional de Unidades Económicas (INEGI). */
+export interface DatosDenue {
+  /** Código SCIAN de 6 dígitos. */
+  clase: string
+  actividad: string
+  direccion?: string
+  cp?: string
+  localidad?: string
+  razonSocial?: string
+  /** Cuántas personas trabajan ahí: "0 a 5 personas". */
+  personal?: string
+  /** Mes en que entró al directorio (AAAA-MM); no es cuándo empezó. */
+  alta?: string
+}
+
 export interface Ficha {
   id: string
   nombre: string
   categoria: CategoriaId
-  formalidad: FormalidadId
+  /** El DENUE no la trae. */
+  formalidad?: FormalidadId
   lon: number
   lat: number
   colonia: string
+  municipio: Municipio
   disciplinas: string[]
   obra: string
   descripcion: string
-  anio: number
-  ingresos: string
+  anio?: number
+  ingresos?: string
   comunidades: ComunidadId[]
   contacto: Contacto
   especificos: Especificos
@@ -66,6 +90,8 @@ export interface Ficha {
   estado: EstadoFicha
   /** Ubicación aproximada: se publica el centroide de la colonia, no el punto exacto. */
   aprox?: boolean
+  /** Solo en los lugares que vienen del DENUE. */
+  denue?: DatosDenue
 }
 
 export interface Pendiente extends Ficha {

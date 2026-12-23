@@ -14,6 +14,7 @@ export function Step1Category() {
           <button
             key={c.id}
             type="button"
+            aria-pressed={active}
             onClick={() => updateWizardDraft({ categoria: c.id })}
             className={`flex h-full flex-col items-start gap-2 rounded-xl border p-3.5 text-left transition-all ${
               active
@@ -22,13 +23,13 @@ export function Step1Category() {
             }`}
           >
             <span
-              className="grid size-8.5 place-items-center rounded-[10px] text-white"
+              className="grid size-10 place-items-center rounded-[10px] text-white"
               style={{ backgroundColor: c.color }}
             >
-              <Icon className="size-4" />
+              <Icon className="size-5" />
             </span>
-            <b className="text-[12.8px] font-semibold leading-tight">{c.nombre}</b>
-            <span className="text-[11px] leading-snug text-muted-foreground">{c.descripcion}</span>
+            <b className="text-base font-semibold leading-tight">{c.nombreFacil}</b>
+            <span className="text-sm leading-snug text-muted-foreground">{c.descripcion}</span>
           </button>
         )
       })}

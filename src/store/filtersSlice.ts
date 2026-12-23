@@ -1,11 +1,11 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '@/store'
 import type { CategoriaId, ComunidadId, FormalidadId } from '@/types/taxonomy'
-import { CATEGORIAS } from '@/data/seed/categorias'
 
 /** Compartida por Mapa y Directorio — un solo lugar de verdad para "qué se ve". */
 export interface FiltersSlice {
   query: string
+  /** En los tres conjuntos, vacío significa "todos". */
   activeCategories: Set<CategoriaId>
   activeCommunities: Set<ComunidadId>
   activeFormalities: Set<FormalidadId>
@@ -14,12 +14,12 @@ export interface FiltersSlice {
   setQuery: (query: string) => void
   toggleCategory: (id: CategoriaId) => void
   toggleCommunity: (id: ComunidadId) => void
+  /** Deja una sola comunidad activa, o todas con `null`. */
+  setCommunity: (id: ComunidadId | null) => void
   toggleFormality: (id: FormalidadId) => void
   togglePendingLayer: () => void
   clearFilters: () => void
 }
-
-const ALL_CATEGORIAS = new Set(CATEGORIAS.map((c) => c.id))
 
 function toggled<T>(set: Set<T>, id: T): Set<T> {
   const next = new Set(set)
@@ -30,7 +30,7 @@ function toggled<T>(set: Set<T>, id: T): Set<T> {
 
 export const createFiltersSlice: StateCreator<AppState, [], [], FiltersSlice> = (set) => ({
   query: '',
-  activeCategories: new Set(ALL_CATEGORIAS),
+  activeCategories: new Set(),
   activeCommunities: new Set(),
   activeFormalities: new Set(),
   showPendingLayer: true,
@@ -38,13 +38,14 @@ export const createFiltersSlice: StateCreator<AppState, [], [], FiltersSlice> = 
   setQuery: (query) => set({ query }),
   toggleCategory: (id) => set((s) => ({ activeCategories: toggled(s.activeCategories, id) })),
   toggleCommunity: (id) => set((s) => ({ activeCommunities: toggled(s.activeCommunities, id) })),
+  setCommunity: (id) => set({ activeCommunities: new Set(id ? [id] : []) }),
   toggleFormality: (id) => set((s) => ({ activeFormalities: toggled(s.activeFormalities, id) })),
   togglePendingLayer: () => set((s) => ({ showPendingLayer: !s.showPendingLayer })),
 
   clearFilters: () =>
     set({
       query: '',
-      activeCategories: new Set(ALL_CATEGORIAS),
+      activeCategories: new Set(),
       activeCommunities: new Set(),
       activeFormalities: new Set(),
     }),

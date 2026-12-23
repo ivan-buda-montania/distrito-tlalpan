@@ -3,6 +3,7 @@ import { KpiTiles } from '@/features/directory/components/KpiTiles'
 import { CategoryBarChart } from '@/features/directory/components/CategoryBarChart'
 import { FichaTable } from '@/features/directory/components/FichaTable'
 import { ExportCsvButton } from '@/features/directory/components/ExportCsvButton'
+import { AvisoCarga } from '@/shared/components/AvisoCarga'
 import { BreadcrumbChips } from '@/shared/components/filters/BreadcrumbChips'
 
 export function DirectoryView() {
@@ -13,7 +14,7 @@ export function DirectoryView() {
           <div>
             <h1 className="text-[25px] font-extrabold tracking-tight">Directorio</h1>
             <p className="mt-1 max-w-155 text-[13.5px] text-muted-foreground">
-              Todos los actores del ecosistema creativo de Tlalpan, filtrables por categoría,
+              Todos los actores culturales del país, filtrables por categoría,
               comunidad temática y formalidad.
             </p>
           </div>
@@ -21,6 +22,8 @@ export function DirectoryView() {
         </div>
 
         <BreadcrumbChips className="static mt-0 max-w-none" />
+
+        <AvisoCarga />
 
         <KpiTiles />
 

@@ -35,7 +35,7 @@ function isStepValid(step: WizardStep, draft: WizardDraft): boolean {
     case 3:
       return true
     case 4:
-      return draft.acepta
+      return draft.municipio !== null && draft.acepta
   }
 }
 
@@ -70,15 +70,15 @@ export function RegisterWizardModal() {
           <DialogHeader>
             <DialogTitle>Necesitas una cuenta</DialogTitle>
             <DialogDescription>
-              Para registrar una ficha en el mapa primero necesitas una cuenta de usuario
-              registrado. En esta demostración puedes crear una con un clic.
+              Para agregar un lugar al mapa primero necesitas una cuenta. En
+              esta demostración la creas con un clic.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button variant="ghost" onClick={() => cerrar(false)}>
               Cancelar
             </Button>
-            <Button onClick={() => setRole('usuario')}>Crear cuenta y registrar</Button>
+            <Button onClick={() => setRole('usuario')}>Crear cuenta y seguir</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -95,7 +95,7 @@ export function RegisterWizardModal() {
     setEnviando(false)
     closeModal()
     resetWizard()
-    toast.success('Tu ficha se envió a moderación. Te avisaremos cuando se publique.')
+    toast.success('¡Listo! Vamos a revisar tu lugar antes de ponerlo en el mapa.')
     if (role === 'moderador' || role === 'admin') {
       openFicha(pendiente.id)
       flyTo(pendiente.lon, pendiente.lat, 15)
@@ -106,7 +106,7 @@ export function RegisterWizardModal() {
     <Dialog open={open} onOpenChange={cerrar}>
       <DialogContent className="flex max-h-[92vh] flex-col gap-0 p-0 sm:max-w-2xl">
         <DialogHeader className="border-b border-border px-6 py-4.5">
-          <DialogTitle>Registrar ficha — paso {wizardStep} de 4</DialogTitle>
+          <DialogTitle>Agregar un lugar — paso {wizardStep} de 4</DialogTitle>
           <DialogDescription>{PASOS[wizardStep - 1]}</DialogDescription>
         </DialogHeader>
 
@@ -127,7 +127,7 @@ export function RegisterWizardModal() {
                   }`}
                 />
                 <small
-                  className={`font-mono-label block truncate text-[9.5px] uppercase ${
+                  className={`block truncate text-xs ${
                     activo ? 'font-semibold text-primary' : 'text-muted-foreground'
                   }`}
                 >
@@ -142,7 +142,7 @@ export function RegisterWizardModal() {
           <StepBody />
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="m-0 px-6 py-4">
           {wizardStep > 1 && (
             <Button variant="outline" onClick={() => setWizardStep((wizardStep - 1) as WizardStep)}>
               <ArrowLeft className="size-4" /> Atrás
@@ -151,11 +151,11 @@ export function RegisterWizardModal() {
           <div className="flex-1" />
           {wizardStep < 4 ? (
             <Button disabled={!puedeAvanzar} onClick={() => setWizardStep((wizardStep + 1) as WizardStep)}>
-              Continuar <ArrowRight className="size-4" />
+              Seguir <ArrowRight className="size-4" />
             </Button>
           ) : (
             <Button disabled={!puedeAvanzar || enviando} onClick={enviar}>
-              <Send className="size-4" /> Enviar a revisión
+              <Send className="size-4" /> Enviar
             </Button>
           )}
         </DialogFooter>

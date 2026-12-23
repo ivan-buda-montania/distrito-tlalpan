@@ -1,6 +1,14 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { useAppStore } from '@/store'
 import { submitEdicion, applyEdicion, rejectFicha, mergeFicha, resolveReporte } from '@/services/moderationService'
+import { FICHAS } from '@/test/fixtures/fichas.seed'
+import { PENDIENTES } from '@/test/fixtures/pendientes.seed'
+import { EDICIONES } from '@/test/fixtures/ediciones.seed'
+import { REPORTES } from '@/test/fixtures/reportes.seed'
+
+beforeAll(() => {
+  useAppStore.setState({ fichas: FICHAS, pendientes: PENDIENTES, ediciones: EDICIONES, reportes: REPORTES })
+})
 
 describe('rejectFicha', () => {
   it('mueve la ficha a `rechazadas` con un historial auditable en vez de descartarla en silencio', async () => {

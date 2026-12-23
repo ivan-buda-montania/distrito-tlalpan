@@ -1,23 +1,19 @@
-import { Map, List, ShieldCheck, Database, type LucideIcon } from 'lucide-react'
-import type { Role } from '@/types/role'
+import { Home, Map, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
-  id: string
   path: string
   label: string
   icon: LucideIcon
-  roles?: Role[]
 }
 
+/**
+ * Lo que ve el público. Directorio, Moderación y Datos/API siguen existiendo
+ * en sus rutas (`/directorio`, `/moderacion`, `/datos`) pero sin botón.
+ */
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'mapa', path: '/mapa', label: 'Mapa', icon: Map },
-  { id: 'directorio', path: '/directorio', label: 'Directorio', icon: List },
-  {
-    id: 'moderacion',
-    path: '/moderacion',
-    label: 'Moderación',
-    icon: ShieldCheck,
-    roles: ['moderador', 'admin'],
-  },
-  { id: 'datos', path: '/datos', label: 'Datos y API', icon: Database },
+  { path: '/', label: 'Inicio', icon: Home },
+  { path: '/mapa', label: 'Mapa', icon: Map },
 ]
+
+/** Secciones internas: solo ahí se muestran el buscador general y el selector de rol. */
+export const RUTAS_INTERNAS = ['/directorio', '/moderacion', '/datos']

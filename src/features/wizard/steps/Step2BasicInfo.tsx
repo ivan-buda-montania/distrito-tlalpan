@@ -1,4 +1,3 @@
-import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useAppStore } from '@/store'
@@ -6,7 +5,8 @@ import { COMUNIDADES } from '@/data/seed/comunidades'
 import { FORMALIDADES } from '@/data/seed/categorias'
 import { CharCounterTextarea } from '@/shared/components/form/CharCounterTextarea'
 import { MultiSelectField } from '@/shared/components/form/MultiSelectField'
-import { INGRESOS_OPCIONES } from '@/features/wizard/constants'
+import { Pregunta } from '@/shared/components/form/Pregunta'
+import { INGRESOS_LABEL, INGRESOS_OPCIONES } from '@/features/wizard/constants'
 
 export function Step2BasicInfo() {
   const draft = useAppStore((s) => s.wizardDraft)
@@ -14,90 +14,39 @@ export function Step2BasicInfo() {
   const toggleWizardComunidad = useAppStore((s) => s.toggleWizardComunidad)
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="wNombre">Nombre *</Label>
-          <Input
-            id="wNombre"
-            value={draft.nombre}
-            onChange={(e) => updateWizardDraft({ nombre: e.target.value })}
-            placeholder="Nombre del actor, espacio o iniciativa"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="wDisciplinas">Disciplinas</Label>
-          <Input
-            id="wDisciplinas"
-            value={draft.disciplinas}
-            onChange={(e) => updateWizardDraft({ disciplinas: e.target.value })}
-            placeholder="Música, danza, formación…"
-          />
-        </div>
-      </div>
+    <div className="space-y-6">
+      <p className="text-sm text-muted-foreground">Las preguntas con * son necesarias.</p>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="wObra">Obra / actividad principal</Label>
+      <Pregunta texto="¿Cómo se llama?" htmlFor="wNombre" necesaria>
         <Input
-          id="wObra"
-          value={draft.obra}
-          onChange={(e) => updateWizardDraft({ obra: e.target.value })}
-          placeholder="¿Qué hace este actor?"
+          id="wNombre"
+          value={draft.nombre}
+          onChange={(e) => updateWizardDraft({ nombre: e.target.value })}
+          placeholder="Escribe el nombre"
         />
-      </div>
+      </Pregunta>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="wDescripcion">Descripción *</Label>
+      <Pregunta texto="¿Cómo es?" htmlFor="wDescripcion" necesaria ayuda="Di qué hace y para quién es.">
         <CharCounterTextarea
           id="wDescripcion"
           value={draft.descripcion}
           onChange={(v) => updateWizardDraft({ descripcion: v })}
           maxLength={500}
           rows={4}
-          placeholder="Cuéntanos qué hace, a quién sirve y desde cuándo."
+          placeholder="Es un taller donde niños y grandes hacen figuras de barro."
         />
-      </div>
+      </Pregunta>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="wAnio">Año de inicio</Label>
-          <Input
-            id="wAnio"
-            type="number"
-            value={draft.anio}
-            onChange={(e) => updateWizardDraft({ anio: e.target.value })}
-            placeholder="2015"
-          />
-        </div>
-        <div className="space-y-1.5">
-          <Label>Ingresos anuales</Label>
-          <Select value={draft.ingresos} onValueChange={(v) => updateWizardDraft({ ingresos: v })}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Selecciona un rango" />
-            </SelectTrigger>
-            <SelectContent>
-              {INGRESOS_OPCIONES.map((o) => (
-                <SelectItem key={o} value={o}>
-                  {o}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <Label>Comunidades temáticas *</Label>
+      <Pregunta texto="¿Qué se hace ahí?" necesaria ayuda="Puedes elegir varias.">
         <MultiSelectField
-          options={COMUNIDADES.map((c) => ({ id: c.id, label: c.nombre }))}
+          options={COMUNIDADES.map((c) => ({ id: c.id, label: c.nombreFacil }))}
           selected={draft.comunidades}
           onToggle={toggleWizardComunidad}
         />
-      </div>
+      </Pregunta>
 
-      <div className="space-y-1.5">
-        <Label>Nivel de formalidad *</Label>
-        <div className="flex flex-wrap gap-1.5">
+      <Pregunta texto="¿Cómo trabajan?" necesaria ayuda="Elige una.">
+        <div className="grid gap-2 sm:grid-cols-3">
           {FORMALIDADES.map((f) => {
             const active = draft.formalidad === f.id
             return (
@@ -106,16 +55,68 @@ export function Step2BasicInfo() {
                 type="button"
                 onClick={() => updateWizardDraft({ formalidad: f.id })}
                 aria-pressed={active}
-                className={`rounded-full border px-3 py-1.25 text-[12px] font-medium transition-colors ${
-                  active ? 'text-white' : 'border-border bg-card hover:border-primary/40'
+                className={`rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border bg-card hover:border-primary/40'
                 }`}
-                style={active ? { backgroundColor: f.color, borderColor: f.color } : undefined}
               >
-                {f.nombre}
+                <b className="block text-[15px] font-semibold">{f.nombreFacil}</b>
+                <span className={`text-[13px] leading-snug ${active ? '' : 'text-muted-foreground'}`}>
+                  {f.ayuda}
+                </span>
               </button>
             )
           })}
         </div>
+      </Pregunta>
+
+      <Pregunta
+        texto="¿Qué tipo de arte o actividad es?"
+        htmlFor="wDisciplinas"
+        ayuda="Si son varias, sepáralas con comas."
+      >
+        <Input
+          id="wDisciplinas"
+          value={draft.disciplinas}
+          onChange={(e) => updateWizardDraft({ disciplinas: e.target.value })}
+          placeholder="Barro, pintura, danza"
+        />
+      </Pregunta>
+
+      <Pregunta texto="¿Qué es lo que más hacen?" htmlFor="wObra">
+        <Input
+          id="wObra"
+          value={draft.obra}
+          onChange={(e) => updateWizardDraft({ obra: e.target.value })}
+          placeholder="Clases de barro los sábados"
+        />
+      </Pregunta>
+
+      <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+        <Pregunta texto="¿En qué año empezó?" htmlFor="wAnio">
+          <Input
+            id="wAnio"
+            type="number"
+            value={draft.anio}
+            onChange={(e) => updateWizardDraft({ anio: e.target.value })}
+            placeholder="2015"
+          />
+        </Pregunta>
+        <Pregunta texto="¿Cuánto dinero gana en un año?">
+          <Select value={draft.ingresos} onValueChange={(v) => updateWizardDraft({ ingresos: v })}>
+            <SelectTrigger className="w-full" aria-label="¿Cuánto dinero gana en un año?">
+              <SelectValue placeholder="Elige una" />
+            </SelectTrigger>
+            <SelectContent>
+              {INGRESOS_OPCIONES.map((o) => (
+                <SelectItem key={o} value={o}>
+                  {INGRESOS_LABEL[o]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Pregunta>
       </div>
     </div>
   )

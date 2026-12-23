@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { useVisibleFichas } from '@/hooks/useVisibleFichas'
-import { CATEGORIAS, FORMALIDAD_BY_ID } from '@/data/seed/categorias'
+import { FORMALIDAD_BY_ID } from '@/data/seed/categorias'
 import { COMUNIDAD_BY_ID } from '@/data/seed/comunidades'
 import { cn } from '@/lib/utils'
 
@@ -22,7 +22,7 @@ export function BreadcrumbChips({ className }: { className?: string }) {
     activeCommunities.size > 0 ||
     activeFormalities.size > 0 ||
     query.trim() !== '' ||
-    activeCategories.size < CATEGORIAS.length
+    activeCategories.size > 0
 
   return (
     <div

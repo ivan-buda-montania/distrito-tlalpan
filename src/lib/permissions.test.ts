@@ -9,6 +9,7 @@ import {
   canSeePendingLayer,
   resolveFichaLocation,
 } from '@/lib/permissions'
+import { TLALPAN } from '@/lib/municipio'
 import type { Role } from '@/types/role'
 
 const ALL_ROLES: Role[] = ['visitante', 'usuario', 'moderador', 'admin']
@@ -63,12 +64,13 @@ describe('acciones por rol', () => {
 })
 
 describe('resolveFichaLocation', () => {
-  const fichaExacta = { id: 'TLP-0001', lon: -99.1666, lat: 19.2894, colonia: 'Tlalpan Centro' }
+  const fichaExacta = { id: 'TLP-0001', lon: -99.1666, lat: 19.2894, colonia: 'Tlalpan Centro', municipio: TLALPAN }
   const fichaAprox = {
     id: 'TLP-0017',
     lon: -99.1625,
     lat: 19.2947,
     colonia: 'Tlalpan Centro',
+    municipio: TLALPAN,
     aprox: true,
   }
 
@@ -100,5 +102,15 @@ describe('resolveFichaLocation', () => {
     const a = resolveFichaLocation(fichaAprox, 'visitante')
     const b = resolveFichaLocation(fichaAprox, 'visitante')
     expect(a).toEqual(b)
+  })
+
+  it('fuera del catálogo de colonias no se puede deducir el punto real', () => {
+    const oaxaca = { clave: '20067', nombre: 'Oaxaca de Juárez', entidad: 'Oaxaca' }
+    // Mismo nombre que una colonia de Tlalpan: no debe mandarla a Tlalpan.
+    const ficha = { ...fichaAprox, lon: -96.7213, lat: 17.0612, colonia: 'Isidro Fabela', municipio: oaxaca }
+    const loc = resolveFichaLocation(ficha, 'visitante')
+    expect(loc).toEqual({ lon: -96.72, lat: 17.06, isExact: false })
+    // Un vecino cercano se publica en el mismo punto: el dato exacto se perdió.
+    expect(resolveFichaLocation({ ...ficha, id: 'TLP-0099', lon: -96.7189 }, 'visitante')).toEqual(loc)
   })
 })

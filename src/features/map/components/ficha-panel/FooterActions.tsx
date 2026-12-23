@@ -11,7 +11,7 @@ export function FooterActions({ fichaId }: { fichaId: string }) {
     return (
       <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-2.5 text-[12px] text-muted-foreground">
         <Lock className="size-3.5 shrink-0" />
-        Crea una cuenta para sugerir ediciones o reportar esta ficha.
+        Crea una cuenta para corregir algo o avisar de un problema.
       </div>
     )
   }
@@ -24,10 +24,10 @@ export function FooterActions({ fichaId }: { fichaId: string }) {
         className="flex-1"
         onClick={() => openModal('suggestEdit', fichaId)}
       >
-        <Pencil className="size-3.5" /> Sugerir edición
+        <Pencil className="size-3.5" /> Corregir algo
       </Button>
       <Button variant="outline" size="sm" className="flex-1" onClick={() => openModal('report', fichaId)}>
-        <Flag className="size-3.5" /> Reportar
+        <Flag className="size-3.5" /> Avisar de un problema
       </Button>
     </div>
   )

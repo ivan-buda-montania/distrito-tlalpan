@@ -15,7 +15,7 @@ export function MultiSelectField<T extends string>({
   onToggle,
 }: MultiSelectFieldProps<T>) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <div className="flex flex-wrap gap-2">
       {options.map((o) => {
         const active = selected.has(o.id)
         return (
@@ -24,7 +24,7 @@ export function MultiSelectField<T extends string>({
             type="button"
             onClick={() => onToggle(o.id)}
             aria-pressed={active}
-            className={`rounded-full border px-3 py-1.25 text-[12px] font-medium transition-colors ${
+            className={`rounded-full border min-h-10 px-4 py-1.5 text-[15px] font-medium transition-colors ${
               active
                 ? 'border-primary bg-primary text-primary-foreground'
                 : 'border-border bg-card hover:border-primary/40'

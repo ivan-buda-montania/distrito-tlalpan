@@ -10,7 +10,7 @@ export function ExportCsvButton() {
   const role = useAppStore((s) => s.role)
 
   function exportar() {
-    downloadFile('tlalpan-ecosistema-creativo.csv', toCSV(fichas, role), 'text/csv;charset=utf-8')
+    downloadFile('lugares-culturales-mexico.csv', toCSV(fichas, role), 'text/csv;charset=utf-8')
     toast.success(`Se exportaron ${fichas.length} registros a CSV.`)
   }
 

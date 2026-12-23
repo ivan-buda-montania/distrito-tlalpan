@@ -6,6 +6,9 @@
 @import "@fontsource/ibm-plex-mono/500.css";
 @import "@fontsource/ibm-plex-mono/600.css";
 
+/* La app solo tiene modo claro. Esta línea se queda a propósito: los componentes
+   de shadcn traen clases `dark:` y, sin ella, Tailwind las activaría según la
+   preferencia del sistema. Nadie pone la clase `.dark`, así que nunca aplican. */
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
@@ -77,6 +80,7 @@
 }
 
 :root {
+  color-scheme: light;
   --background: #F4F6FA;
   --foreground: #0D1B2A;
   --card: #FFFFFF;
@@ -123,54 +127,6 @@
   --brand-ok: #12855F;
   --brand-alerta: #C2410C;
   --brand-error: #B42318;
-}
-
-.dark {
-  --background: #0A1B2E;
-  --foreground: #F4F6FA;
-  --card: #102A44;
-  --card-foreground: #F4F6FA;
-  --popover: #102A44;
-  --popover-foreground: #F4F6FA;
-  --primary: #5AA9FF;
-  --primary-foreground: #0A1B2E;
-  --secondary: #16395C;
-  --secondary-foreground: #F4F6FA;
-  --muted: #16395C;
-  --muted-foreground: #8FAECF;
-  --accent: #16395C;
-  --accent-foreground: #F4F6FA;
-  --destructive: #F5867A;
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.14);
-  --ring: #5AA9FF;
-  --chart-1: #5AA9FF;
-  --chart-2: #F97B2F;
-  --chart-3: #7FC4E8;
-  --chart-4: #E2571F;
-  --chart-5: #FFB04D;
-  --sidebar: #102A44;
-  --sidebar-foreground: #F4F6FA;
-  --sidebar-primary: #5AA9FF;
-  --sidebar-primary-foreground: #0A1B2E;
-  --sidebar-accent: #16395C;
-  --sidebar-accent-foreground: #F4F6FA;
-  --sidebar-border: rgba(255, 255, 255, 0.12);
-  --sidebar-ring: #5AA9FF;
-
-  --brand-basalto: #0A1B2E;
-  --brand-basalto-2: #102A44;
-  --brand-pedregal: #16395C;
-  --brand-azul: #5AA9FF;
-  --brand-azul-900: #0B3B7A;
-  --brand-azul-700: #7FC4E8;
-  --brand-cielo: #5AA9FF;
-  --brand-tezontle: #F97B2F;
-  --brand-tezontle-2: #FFB04D;
-  --brand-cempa: #FFB04D;
-  --brand-ok: #3FCB9B;
-  --brand-alerta: #F0913C;
-  --brand-error: #F5867A;
 }
 
 @layer base {

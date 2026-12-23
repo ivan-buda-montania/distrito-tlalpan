@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '@/store'
 import type { CategoriaId, ComunidadId, FormalidadId, Visibilidad } from '@/types/taxonomy'
-import type { Especificos } from '@/types/ficha'
+import type { Especificos, Municipio } from '@/types/ficha'
 import { TLALPAN_CENTER } from '@/map/style'
 import { INGRESOS_OPCIONES } from '@/features/wizard/constants'
 
@@ -23,6 +23,8 @@ export interface WizardDraft {
   especificos: Especificos
   lon: number
   lat: number
+  /** `null` hasta que se elige: no se adivina. */
+  municipio: Municipio | null
   colonia: string
   precisionMode: PrecisionMode
   correo: string
@@ -46,7 +48,8 @@ function nuevoBorrador(): WizardDraft {
     especificos: {},
     lon: TLALPAN_CENTER[0],
     lat: TLALPAN_CENTER[1],
-    colonia: 'Tlalpan Centro',
+    municipio: null,
+    colonia: '',
     precisionMode: 'exacta',
     correo: '',
     telefono: '',

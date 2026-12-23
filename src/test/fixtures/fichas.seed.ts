@@ -1,3 +1,4 @@
+import { TLALPAN } from '@/lib/municipio'
 import type { Ficha } from '@/types/ficha'
 
 /**
@@ -5,7 +6,8 @@ import type { Ficha } from '@/types/ficha'
  * del prototipo HTML original (26 fichas publicadas), conservando los IDs
  * TLP-XXXX para trazabilidad.
  */
-export const FICHAS: Ficha[] = [
+/** Fichas de la demo original: ya no salen en la app, solo sirven a las pruebas. */
+const DEMO: Omit<Ficha, 'municipio'>[] = [
   {
     id: 'TLP-0001',
     nombre: 'Museo de Historia de Tlalpan — Casa Frissac',
@@ -1006,6 +1008,4 @@ export const FICHAS: Ficha[] = [
   },
 ]
 
-export const FICHA_BY_ID: Record<string, Ficha> = Object.fromEntries(
-  FICHAS.map((f) => [f.id, f]),
-)
+export const FICHAS: Ficha[] = DEMO.map((f) => ({ ...f, municipio: TLALPAN }))

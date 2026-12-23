@@ -4,22 +4,28 @@ import { circle } from '@turf/circle'
 import { MapPin } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useAppStore } from '@/store'
-import { useIsDarkTheme } from '@/hooks/useIsDarkTheme'
-import { mapStyleForTheme } from '@/map/style'
+import { MAP_STYLE_URL } from '@/map/style'
 
-export function MiniMapPicker() {
+interface MiniMapPickerProps {
+  onElegir: (lon: number, lat: number) => void
+}
+
+export function MiniMapPicker({ onElegir }: MiniMapPickerProps) {
   const draft = useAppStore((s) => s.wizardDraft)
-  const updateWizardDraft = useAppStore((s) => s.updateWizardDraft)
-  const isDark = useIsDarkTheme()
   const mapRef = useRef<MapRef>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
   const handleClick = useCallback(
     (e: MapLayerMouseEvent) => {
-      updateWizardDraft({ lon: e.lngLat.lng, lat: e.lngLat.lat })
+      onElegir(e.lngLat.lng, e.lngLat.lat)
     },
-    [updateWizardDraft],
+    [onElegir],
   )
+
+  // Al elegir otro municipio o colonia el pin salta: el mapa lo sigue para que no se pierda de vista.
+  useEffect(() => {
+    mapRef.current?.easeTo({ center: [draft.lon, draft.lat], duration: 500 })
+  }, [draft.lon, draft.lat])
 
   const circuloAprox = useMemo(
     () =>
@@ -43,8 +49,8 @@ export function MiniMapPicker() {
     <div ref={containerRef} className="h-52 overflow-hidden rounded-xl border border-border">
       <MapGl
         ref={mapRef}
-        initialViewState={{ longitude: draft.lon, latitude: draft.lat, zoom: 14 }}
-        mapStyle={mapStyleForTheme(isDark)}
+        initialViewState={{ longitude: draft.lon, latitude: draft.lat, zoom: 12.5 }}
+        mapStyle={MAP_STYLE_URL}
         style={{ width: '100%', height: '100%' }}
         onClick={handleClick}
         onLoad={() => mapRef.current?.resize()}

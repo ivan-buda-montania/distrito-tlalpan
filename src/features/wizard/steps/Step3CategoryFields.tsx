@@ -1,6 +1,6 @@
-import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { useAppStore } from '@/store'
+import { Pregunta } from '@/shared/components/form/Pregunta'
 import { ESPECIFICOS_FIELDS_BY_CATEGORIA } from '@/data/especificosFields'
 
 export function Step3CategoryFields() {
@@ -11,25 +11,25 @@ export function Step3CategoryFields() {
 
   if (campos.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-[12.8px] text-muted-foreground">
-        Esta categoría no requiere campos adicionales — puedes continuar al siguiente paso.
+      <p className="rounded-lg border border-dashed border-border bg-muted/40 px-4 py-6 text-center text-base text-muted-foreground">
+        Aquí no hay preguntas para ti. Toca “Seguir”.
       </p>
     )
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="space-y-6">
       {campos.map((c) => (
-        <div key={c.key} className="space-y-1.5">
-          <Label htmlFor={`esp-${c.key}`}>{c.label}</Label>
+        <Pregunta key={c.key} texto={c.pregunta} htmlFor={`esp-${c.key}`}>
           <Input
             id={`esp-${c.key}`}
             value={draft.especificos[c.key] ?? ''}
             onChange={(e) =>
               updateWizardDraft({ especificos: { ...draft.especificos, [c.key]: e.target.value } })
             }
+            placeholder={c.ejemplo}
           />
-        </div>
+        </Pregunta>
       ))}
     </div>
   )

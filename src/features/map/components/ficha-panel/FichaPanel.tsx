@@ -2,6 +2,7 @@ import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { Badge } from '@/components/ui/badge'
 import { useAppStore } from '@/store'
+import { ubicacionDeFicha } from '@/lib/municipio'
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery'
 import { CATEGORIA_BY_ID, FORMALIDAD_BY_ID } from '@/data/seed/categorias'
 import { InfoTab } from '@/features/map/components/ficha-panel/InfoTab'
@@ -19,7 +20,11 @@ export function FichaPanel() {
   const pendientes = useAppStore((s) => s.pendientes)
   const esEscritorio = useMediaQuery('(min-width: 640px)')
 
-  const ficha = [...fichas, ...pendientes].find((f) => f.id === selectedFichaId) ?? null
+  const ficha = selectedFichaId
+    ? (fichas.find((f) => f.id === selectedFichaId) ??
+      pendientes.find((f) => f.id === selectedFichaId) ??
+      null)
+    : null
   const categoria = ficha ? CATEGORIA_BY_ID[ficha.categoria] : null
 
   return (
@@ -44,10 +49,12 @@ export function FichaPanel() {
             <div className="px-4.5 pt-3.5">
               <h2 className="text-[19px] font-bold leading-tight tracking-tight">{ficha.nombre}</h2>
               <p className="mt-0.75 text-[12.5px] text-muted-foreground">
-                {categoria.nombre} · {ficha.colonia}
+                {categoria.nombreFacil} · {ubicacionDeFicha(ficha)}
               </p>
               <div className="mt-2.5 flex flex-wrap gap-1.25">
-                <Badge variant="secondary">{FORMALIDAD_BY_ID[ficha.formalidad].nombre}</Badge>
+                {ficha.formalidad && (
+                  <Badge variant="secondary">{FORMALIDAD_BY_ID[ficha.formalidad].nombreFacil}</Badge>
+                )}
                 <Badge
                   variant="outline"
                   className={
@@ -67,24 +74,27 @@ export function FichaPanel() {
               onValueChange={(v) => setPanelTab(v as PanelTab)}
               className="mt-3 flex min-h-0 flex-1 flex-col"
             >
-              <TabsList className="mx-4.5 h-auto w-auto justify-start gap-1 rounded-none border-b border-border bg-transparent p-0">
+              <TabsList
+                // Los lugares del DENUE llegan sin vínculos ni historial: no hay pestañas que mostrar.
+                hidden={!!ficha.denue && !ficha.vinculos.length && !ficha.historial.length}
+                className="[&[hidden]]:hidden mx-4.5 h-auto w-auto justify-start gap-1 rounded-none border-b border-border bg-transparent p-0">
                 <TabsTrigger
                   value="ficha"
                   className="rounded-none border-b-2 border-transparent px-2.5 pb-2.5 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
-                  Ficha
+                  Sobre el lugar
                 </TabsTrigger>
                 <TabsTrigger
                   value="vinculos"
                   className="rounded-none border-b-2 border-transparent px-2.5 pb-2.5 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
-                  Vínculos{ficha.vinculos.length > 0 && ` (${ficha.vinculos.length})`}
+                  Amigos{ficha.vinculos.length > 0 && ` (${ficha.vinculos.length})`}
                 </TabsTrigger>
                 <TabsTrigger
                   value="historial"
                   className="rounded-none border-b-2 border-transparent px-2.5 pb-2.5 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none"
                 >
-                  Historial
+                  Cambios
                 </TabsTrigger>
               </TabsList>
               <div className="mt-2 min-h-0 flex-1 overflow-y-auto px-4.5 pb-4">

@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand'
 import type { AppState } from '@/store'
-import { TLALPAN_CENTER, TLALPAN_DEFAULT_ZOOM } from '@/map/style'
+import { MEXICO_CENTER, MEXICO_ZOOM } from '@/map/style'
 
 export interface MapViewState {
   longitude: number
@@ -33,9 +33,9 @@ export interface MapSlice {
 
 export const createMapSlice: StateCreator<AppState, [], [], MapSlice> = (set, get) => ({
   viewState: {
-    longitude: TLALPAN_CENTER[0],
-    latitude: TLALPAN_CENTER[1],
-    zoom: TLALPAN_DEFAULT_ZOOM,
+    longitude: MEXICO_CENTER[0],
+    latitude: MEXICO_CENTER[1],
+    zoom: MEXICO_ZOOM,
   },
   selectedFichaId: null,
   panelTab: 'ficha',

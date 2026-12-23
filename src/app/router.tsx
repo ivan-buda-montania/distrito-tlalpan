@@ -1,9 +1,8 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { RequireAuth } from '@/routes/RequireAuth'
 import { RequireRole } from '@/routes/RequireRole'
 import { AppLayout } from '@/routes/AppLayout'
-import { LoginScreen } from '@/features/auth/LoginScreen'
+import { HomeView } from '@/features/home/HomeView'
 import { RouteFallback } from '@/shared/components/RouteFallback'
 
 // Cada vista se divide en su propio chunk — MapView y el asistente de
@@ -25,15 +24,13 @@ function withSuspense(node: ReactNode) {
 }
 
 export const router = createBrowserRouter([
-  { path: '/login', element: <LoginScreen /> },
   {
     path: '/',
-    element: <RequireAuth />,
     children: [
       {
         element: <AppLayout />,
         children: [
-          { index: true, element: <Navigate to="/mapa" replace /> },
+          { index: true, element: <HomeView /> },
           { path: 'mapa', element: withSuspense(<MapView />) },
           { path: 'directorio', element: withSuspense(<DirectoryView />) },
           {
