@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { ENTIDADES } from '@/data/entidades'
@@ -11,6 +11,7 @@ import { ActivityBar } from '@/features/map/components/ActivityBar'
 import { MapCanvas } from '@/features/map/components/MapCanvas'
 import { MapFilters } from '@/features/map/components/MapFilters'
 import { FichaPanel } from '@/features/map/components/ficha-panel/FichaPanel'
+import { ALTO_ACTIVIDADES } from '@/map/style'
 import { useFichaUrlSync } from '@/features/map/hooks/useFichaUrlSync'
 import { useMapaUrl } from '@/features/map/hooks/useMapaUrl'
 import { SelectNativo } from '@/shared/components/form/SelectNativo'
@@ -84,6 +85,9 @@ export function MapView() {
     [sinActividad, municipioId],
   )
 
+  const conBarra = municipio !== null && paraActividades.length > 0
+  const [arribaRef, arriba] = useAlto()
+
   function borrarFiltros() {
     clearFilters()
     if (actividadId) setActividad(null)
@@ -122,103 +126,124 @@ export function MapView() {
           : `México: ${lugares(total)}`
 
   return (
-    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <MapFilters
-        actividad={actividad}
-        onQuitarActividad={() => setActividad(null)}
-        hayFiltros={filtrando}
-        onBorrar={borrarFiltros}
-      />
-
-      <div className="relative flex min-h-0 flex-1">
-        <MapCanvas
-          fichas={enMunicipio}
-          conteos={conteos}
-          entidades={pais.zonas}
-          municipios={municipios}
-          entidad={entidad}
-          municipio={municipio}
+    <div
+      className="relative flex min-w-0 flex-1 overflow-hidden"
+      style={{ '--arriba': `${arriba}px`, '--abajo': `${conBarra ? ALTO_ACTIVIDADES : 0}px` } as React.CSSProperties}
+    >
+      {/* Todo flota sobre el mapa; el relleno superior es el del menú principal. */}
+      <div ref={arribaRef} className="pointer-events-none absolute inset-x-0 top-0 z-10 pt-16">
+        <MapFilters
           actividad={actividad}
-          onElegirZona={setZona}
+          onQuitarActividad={() => setActividad(null)}
+          hayFiltros={filtrando}
+          onBorrar={borrarFiltros}
         />
-
-        <div className="pointer-events-none absolute left-3 right-18 top-3 z-10 flex flex-col items-start gap-2 sm:left-5 sm:top-4">
-          {entidad && (
-            <button
-              type="button"
-              onClick={() => setZona(municipioId ? entidad.id : null)}
-              className="pointer-events-auto flex h-11 max-w-full items-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground shadow-lg hover:bg-brand-azul-700"
-            >
-              <ArrowLeft className="size-5 shrink-0" />
-              <span className="truncate">{municipioId ? `Volver a ${entidad.nombre}` : 'Ver todo México'}</span>
-            </button>
-          )}
-          <div className="pointer-events-auto max-w-full rounded-2xl bg-card px-4 py-3 shadow-lg sm:w-72">
-            <h1 aria-live="polite" className="text-lg font-bold leading-tight">
-              {titulo}
-            </h1>
-            {!municipioId && (
-              <SelectNativo
-                aria-label={entidad ? `Elige ${tipo.articulo}` : 'Elige un estado'}
-                className="mt-2 w-full"
-                value=""
-                disabled={opciones.length === 0}
-                onChange={(e) => setZona(e.target.value)}
-              >
-                <option value="" disabled>
-                  {entidad ? `Toca o elige ${tipo.articulo}` : 'Toca o elige un estado'}
-                </option>
-                {opciones.map((z) => (
-                  <option key={z.id} value={z.id}>
-                    {z.nombre} ({(conteos.get(z.id) ?? 0).toLocaleString('es-MX')})
-                  </option>
-                ))}
-              </SelectNativo>
-            )}
-            {!municipioId && (
-              <p className="mt-2 hidden text-sm text-muted-foreground sm:block">Más azul, más lugares.</p>
-            )}
-          </div>
-        </div>
-
-        {error ? (
-          <Aviso
-            titulo="No pudimos cargar el mapa"
-            texto="Revisa tu internet."
-            boton="Intentar otra vez"
-            onClick={() => cargas.forEach((c) => c.error && c.reintentar())}
-          />
-        ) : cargando ? (
-          <p role="status" className="absolute inset-x-0 bottom-8 z-10 mx-auto w-fit rounded-full bg-card px-5 py-2.5 text-base font-semibold shadow-lg">
-            {buscando && !entidad ? 'Buscando en todo México…' : 'Cargando…'}
-          </p>
-        ) : vacio && filtrando ? (
-          <Aviso
-            titulo="No encontramos lugares así"
-            texto="Borra los filtros para ver más."
-            boton="Borrar filtros"
-            onClick={borrarFiltros}
-          />
-        ) : vacio ? (
-          <Aviso
-            titulo="Todavía no hay lugares aquí"
-            texto="¿Conoces uno? Ayúdanos a agregarlo."
-            boton={
-              <>
-                <Plus className="size-5" /> Agregar un lugar
-              </>
-            }
-            onClick={agregarAqui}
-          />
-        ) : null}
       </div>
 
-      {municipio && paraActividades.length > 0 && (
+      <MapCanvas
+        fichas={enMunicipio}
+        conteos={conteos}
+        entidades={pais.zonas}
+        municipios={municipios}
+        entidad={entidad}
+        municipio={municipio}
+        actividad={actividad}
+        onElegirZona={setZona}
+        arriba={arriba}
+      />
+
+      <div className="pointer-events-none absolute left-3 right-18 top-(--arriba) z-10 flex flex-col items-start gap-2 sm:left-5">
+        {entidad && (
+          <button
+            type="button"
+            onClick={() => setZona(municipioId ? entidad.id : null)}
+            className="pointer-events-auto flex h-11 max-w-full items-center gap-2 rounded-full bg-primary px-5 text-base font-semibold text-primary-foreground shadow-lg hover:bg-brand-azul-700"
+          >
+            <ArrowLeft className="size-5 shrink-0" />
+            <span className="truncate">{municipioId ? `Volver a ${entidad.nombre}` : 'Ver todo México'}</span>
+          </button>
+        )}
+        <div className="pointer-events-auto max-w-full rounded-2xl bg-card px-4 py-3 shadow-lg sm:w-72">
+          <h1 aria-live="polite" className="text-lg font-bold leading-tight">
+            {titulo}
+          </h1>
+          {!municipioId && (
+            <SelectNativo
+              aria-label={entidad ? `Elige ${tipo.articulo}` : 'Elige un estado'}
+              className="mt-2 w-full"
+              value=""
+              disabled={opciones.length === 0}
+              onChange={(e) => setZona(e.target.value)}
+            >
+              <option value="" disabled>
+                {entidad ? `Toca o elige ${tipo.articulo}` : 'Toca o elige un estado'}
+              </option>
+              {opciones.map((z) => (
+                <option key={z.id} value={z.id}>
+                  {z.nombre} ({(conteos.get(z.id) ?? 0).toLocaleString('es-MX')})
+                </option>
+              ))}
+            </SelectNativo>
+          )}
+          {!municipioId && (
+            <p className="mt-2 hidden text-sm text-muted-foreground sm:block">Más azul, más lugares.</p>
+          )}
+        </div>
+      </div>
+
+      {error ? (
+        <Aviso
+          titulo="No pudimos cargar el mapa"
+          texto="Revisa tu internet."
+          boton="Intentar otra vez"
+          onClick={() => cargas.forEach((c) => c.error && c.reintentar())}
+        />
+      ) : cargando ? (
+        <p role="status" className="absolute inset-x-0 bottom-[calc(var(--abajo)+2rem)] z-10 mx-auto w-fit rounded-full bg-card px-5 py-2.5 text-base font-semibold shadow-lg">
+          {buscando && !entidad ? 'Buscando en todo México…' : 'Cargando…'}
+        </p>
+      ) : vacio && filtrando ? (
+        <Aviso
+          titulo="No encontramos lugares así"
+          texto="Borra los filtros para ver más."
+          boton="Borrar filtros"
+          onClick={borrarFiltros}
+        />
+      ) : vacio ? (
+        <Aviso
+          titulo="Todavía no hay lugares aquí"
+          texto="¿Conoces uno? Ayúdanos a agregarlo."
+          boton={
+            <>
+              <Plus className="size-5" /> Agregar un lugar
+            </>
+          }
+          onClick={agregarAqui}
+        />
+      ) : null}
+
+      {conBarra && (
         <ActivityBar fichas={paraActividades} actividadId={actividadId} onElegir={setActividad} />
       )}
       <FichaPanel />
     </div>
   )
+}
+
+/** Alto en pantalla de un elemento, al día cuando cambia. */
+function useAlto() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [alto, setAlto] = useState(0)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const medir = () => setAlto(el.offsetHeight)
+    medir()
+    const observer = new ResizeObserver(medir)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  return [ref, alto] as const
 }
 
 interface AvisoProps {
@@ -230,7 +255,7 @@ interface AvisoProps {
 
 function Aviso({ titulo, texto, boton, onClick }: AvisoProps) {
   return (
-    <div className="absolute inset-x-4 bottom-6 z-10 mx-auto max-w-100 rounded-2xl bg-card p-5 text-center shadow-xl">
+    <div className="absolute inset-x-4 bottom-[calc(var(--abajo)+1.5rem)] z-10 mx-auto max-w-100 rounded-2xl bg-card p-5 text-center shadow-xl">
       <p className="text-lg font-bold">{titulo}</p>
       <p className="mb-4 mt-1 text-base text-muted-foreground">{texto}</p>
       <button

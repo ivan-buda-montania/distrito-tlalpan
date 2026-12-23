@@ -14,11 +14,23 @@ export function TopNav() {
 
   const esInterna = RUTAS_INTERNAS.some((r) => pathname.startsWith(r))
   const roleMeta = ROLE_BY_ID[role]
+  // Sobre el mapa no hay barra: cada botón flota con su propio fondo.
+  const flotante = pathname.startsWith('/mapa')
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 border-b border-border bg-card px-3 sm:gap-4 sm:px-5">
-      <Link to="/" className="flex shrink-0 items-center gap-2.5 rounded-lg" aria-label="Ir al inicio">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-azul text-white">
+    <header
+      className={`flex h-16 shrink-0 items-center gap-2 px-3 sm:px-5 ${
+        flotante
+          ? 'pointer-events-none absolute inset-x-0 top-0 z-20 *:pointer-events-auto'
+          : 'border-b border-border bg-card sm:gap-4'
+      }`}
+    >
+      <Link
+        to="/"
+        className={`flex shrink-0 items-center gap-2.5 ${flotante ? 'h-11 rounded-full bg-card px-1 shadow-md md:pr-4' : 'rounded-lg'}`}
+        aria-label="Ir al inicio"
+      >
+        <span className={`grid size-9 shrink-0 place-items-center bg-brand-azul text-white ${flotante ? 'rounded-full' : 'rounded-xl'}`}>
           <Compass className="size-5" />
         </span>
         <span className="hidden leading-tight md:block">
@@ -27,7 +39,7 @@ export function TopNav() {
         </span>
       </Link>
 
-      <nav className="flex gap-1" aria-label="Secciones">
+      <nav className={`flex gap-1 ${flotante ? 'rounded-full bg-card shadow-md' : ''}`} aria-label="Secciones">
         {NAV_ITEMS.map((item) => (
           <NavLink
             key={item.path}
@@ -75,7 +87,7 @@ export function TopNav() {
           type="button"
           onClick={() => openModal('wizard')}
           aria-label="Agregar un lugar"
-          className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand-alerta px-3 text-base font-semibold text-white transition-colors hover:bg-brand-alerta/90 sm:px-5"
+          className={`flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand-alerta px-3 text-base font-semibold text-white transition-colors hover:bg-brand-alerta/90 sm:px-5 ${flotante ? 'shadow-md' : ''}`}
         >
           <Plus className="size-5" />
           <span>

@@ -13,7 +13,7 @@ const RegisterWizardModal = lazy(() =>
 
 export function AppLayout() {
   return (
-    <div className="flex h-svh flex-col overflow-hidden bg-background">
+    <div className="relative flex h-svh flex-col overflow-hidden bg-background">
       <TopNav />
       <div className="relative flex min-h-0 flex-1">
         <Outlet />
