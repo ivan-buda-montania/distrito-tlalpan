@@ -4,17 +4,17 @@ const NOTAS = [
   {
     titulo: 'Coordenadas aproximadas',
     texto:
-      'Los actores marcados como "aproximados" nunca publican su coordenada exacta en las descargas abiertas — se sustituye por un punto dentro de ~400 m del centro de su colonia.',
+      'Los actores marcados como "aproximados" nunca publican su coordenada exacta en las descargas abiertas — se sustituye por un punto a unos ~400 m (del centro de su colonia o de una cuadrícula).',
   },
   {
     titulo: 'Contacto directo',
     texto:
-      'Teléfono y correo solo se incluyen en las descargas si el actor los marcó como públicos. El resto se sirve únicamente dentro de la plataforma, a usuarios registrados o moderadores.',
+      'El GeoJSON incluye el correo que el INEGI publica en el DENUE; en los lugares registrados aquí, solo si el actor lo marcó como público. El CSV no trae contactos. El resto se sirve únicamente dentro de la plataforma, a usuarios registrados o moderadores.',
   },
   {
     titulo: 'Licencia de los datos',
     texto:
-      'La información no sensible se publica bajo licencia CC BY 4.0. Los datos de contacto se tratan conforme a la LGPDPPSO y no se incluyen en el dataset abierto salvo consentimiento explícito.',
+      'Los lugares del DENUE (noviembre de 2026) son del INEGI: al usarlos, cita la fuente y respeta sus términos de libre uso. Los registrados aquí se publican bajo CC BY 4.0 y sus contactos se tratan conforme a la LGPDPPSO.',
   },
 ]
 

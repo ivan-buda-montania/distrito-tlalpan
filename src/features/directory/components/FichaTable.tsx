@@ -5,7 +5,10 @@ import { useAppStore } from '@/store'
 import { resolveFichaLocation } from '@/lib/permissions'
 import { CATEGORIA_BY_ID, FORMALIDAD_BY_ID } from '@/data/seed/categorias'
 import { useVisibleFichas } from '@/hooks/useVisibleFichas'
+import { ubicacionDeFicha } from '@/lib/municipio'
 import { Inbox } from 'lucide-react'
+
+const MAX_FILAS = 200
 
 export function FichaTable() {
   const navigate = useNavigate()
@@ -48,7 +51,7 @@ export function FichaTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {fichas.map((f) => {
+          {fichas.slice(0, MAX_FILAS).map((f) => {
             const categoria = CATEGORIA_BY_ID[f.categoria]
             const Icon = categoria.icon
             return (
@@ -68,8 +71,8 @@ export function FichaTable() {
                   </div>
                 </TableCell>
                 <TableCell className="text-[12.8px]">{categoria.nombre}</TableCell>
-                <TableCell className="text-[12.8px]">{FORMALIDAD_BY_ID[f.formalidad].nombre}</TableCell>
-                <TableCell className="text-[12.8px]">{f.colonia}</TableCell>
+                <TableCell className="text-[12.8px]">{f.formalidad ? FORMALIDAD_BY_ID[f.formalidad].nombre : '—'}</TableCell>
+                <TableCell className="text-[12.8px]">{ubicacionDeFicha(f)}</TableCell>
                 <TableCell>
                   <Badge
                     variant="outline"
@@ -87,6 +90,11 @@ export function FichaTable() {
           })}
         </TableBody>
       </Table>
+      {fichas.length > MAX_FILAS && (
+        <p className="border-t border-border px-4 py-3 text-[12.8px] text-muted-foreground">
+          Se muestran {MAX_FILAS} de {fichas.length.toLocaleString('es-MX')}. Usa el buscador para encontrar los demás.
+        </p>
+      )}
     </div>
   )
 }

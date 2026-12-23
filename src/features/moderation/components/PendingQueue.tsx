@@ -15,6 +15,7 @@ import {
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useAppStore } from '@/store'
+import { ubicacionDeFicha } from '@/lib/municipio'
 import { resolveFichaLocation } from '@/lib/permissions'
 import { CATEGORIA_BY_ID } from '@/data/seed/categorias'
 import {
@@ -215,7 +216,7 @@ export function PendingQueue() {
                   <span className="font-mono-label text-[10.5px] text-muted-foreground">{p.id}</span>
                 </div>
                 <p className="font-mono-label mt-0.5 text-[10.5px] text-muted-foreground">
-                  {categoria.nombre} · {p.colonia} · enviado por {p.historial[0]?.autor}
+                  {categoria.nombre} · {ubicacionDeFicha(p)} · enviado por {p.historial[0]?.autor}
                 </p>
                 <p className="mt-1.5 line-clamp-2 text-[12.8px] text-foreground/85">{p.descripcion}</p>
 

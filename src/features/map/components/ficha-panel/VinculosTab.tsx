@@ -23,9 +23,9 @@ export function VinculosTab({ ficha }: { ficha: Ficha }) {
     return (
       <div className="flex flex-col items-center gap-2.5 px-4 py-10 text-center">
         <Link2 className="size-7 text-muted-foreground/50" />
-        <p className="text-[13px] font-semibold">Sin vínculos registrados</p>
+        <p className="text-[13px] font-semibold">Todavía no tiene amigos</p>
         <p className="max-w-56 text-[12.5px] text-muted-foreground">
-          Usa “Sugerir edición” para proponer una relación con otro actor del ecosistema.
+          Toca “Corregir algo” para decirnos con quién trabaja.
         </p>
       </div>
     )
@@ -55,7 +55,7 @@ export function VinculosTab({ ficha }: { ficha: Ficha }) {
             </span>
             <span className="min-w-0 flex-1">
               <b className="block truncate text-[12.5px] font-semibold">{rel.nombre}</b>
-              <small className="text-[11px] text-muted-foreground">{categoria.nombre}</small>
+              <small className="text-[11px] text-muted-foreground">{categoria.nombreFacil}</small>
             </span>
             <ArrowRight className="size-3.5 shrink-0 text-muted-foreground" />
           </button>

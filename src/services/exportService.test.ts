@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { toCSV, toGeoJSON } from '@/services/exportService'
-import { FICHAS } from '@/data/seed/fichas.seed'
+import { FICHAS } from '@/test/fixtures/fichas.seed'
 
 // TLP-0017 está marcada como `aprox: true` en los datos semilla.
 const fichaAprox = FICHAS.find((f) => f.id === 'TLP-0017')!

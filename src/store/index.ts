@@ -22,10 +22,8 @@ export const useAppStore = create<AppState>()(
     {
       name: 'tlalpan-app-storage',
       partialize: (state) => ({
-        isAuthenticated: state.isAuthenticated,
         role: state.role,
         displayName: state.displayName,
-        theme: state.theme,
       }),
     },
   ),

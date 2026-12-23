@@ -2,6 +2,7 @@ import type { Role } from '@/types/role'
 import type { Visibilidad } from '@/types/taxonomy'
 import type { Ficha } from '@/types/ficha'
 import { COLONIA_BY_NAME } from '@/data/seed/colonias'
+import { TLALPAN } from '@/lib/municipio'
 
 /**
  * Módulo central de RBAC/visibilidad — reemplaza el `puedeVer()` del
@@ -39,6 +40,12 @@ export function canSeePendingLayer(role: Role): boolean {
   return canModerate(role)
 }
 
+const CUADRICULA_GRADOS = 0.005
+
+function aCuadricula(grados: number): number {
+  return Number((Math.round(grados / CUADRICULA_GRADOS) * CUADRICULA_GRADOS).toFixed(3))
+}
+
 export interface ResolvedLocation {
   lon: number
   lat: number
@@ -69,14 +76,21 @@ function jitterFromId(id: string): { dx: number; dy: number } {
  * el panel sí enmascaraba el texto; aquí es una sola función.
  */
 export function resolveFichaLocation(
-  ficha: Pick<Ficha, 'id' | 'lon' | 'lat' | 'colonia' | 'aprox'>,
+  ficha: Pick<Ficha, 'id' | 'lon' | 'lat' | 'colonia' | 'municipio' | 'aprox'>,
   role: Role,
 ): ResolvedLocation {
   if (!ficha.aprox || canViewField('registrados', role)) {
     return { lon: ficha.lon, lat: ficha.lat, isExact: true }
   }
-  const colonia = COLONIA_BY_NAME[ficha.colonia]
-  const base = colonia ?? { lon: ficha.lon, lat: ficha.lat }
+  // El catálogo de colonias es solo de Tlalpan; hay nombres repetidos en el país.
+  const enTlalpan = ficha.municipio.clave === TLALPAN.clave
+  const colonia = enTlalpan ? COLONIA_BY_NAME[ficha.colonia] : undefined
+  if (!colonia) {
+    // Sin centro de colonia se redondea a una cuadrícula (hasta ~400 m). Sumar el
+    // desplazamiento al punto real no serviría: sale del id, que es público, y
+    // cualquiera podría restarlo.
+    return { lon: aCuadricula(ficha.lon), lat: aCuadricula(ficha.lat), isExact: false }
+  }
   const { dx, dy } = jitterFromId(ficha.id)
-  return { lon: base.lon + dx, lat: base.lat + dy, isExact: false }
+  return { lon: colonia.lon + dx, lat: colonia.lat + dy, isExact: false }
 }

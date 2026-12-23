@@ -7,20 +7,21 @@ interface Tile {
   value: string
 }
 
+const num = (n: number) => n.toLocaleString('es-MX')
+
 export function KpiTiles() {
   const fichas = useAppStore((s) => s.fichas)
   const pendientes = useAppStore((s) => s.pendientes)
 
   const tiles = useMemo<Tile[]>(() => {
-    const colonias = new Set(fichas.map((f) => f.colonia))
-    const noFormales = fichas.filter((f) => f.formalidad !== 'formal').length
-    const pctNoFormal = fichas.length ? Math.round((noFormales / fichas.length) * 100) : 0
+    const colonias = new Set(fichas.map((f) => `${f.municipio.clave} ${f.colonia}`))
+    const municipios = new Set(fichas.map((f) => f.municipio.clave))
 
     return [
-      { label: 'Fichas publicadas', value: String(fichas.length) },
-      { label: 'Pendientes de revisión', value: String(pendientes.length) },
-      { label: 'Colonias representadas', value: String(colonias.size) },
-      { label: 'Prácticas no formales', value: `${pctNoFormal}%` },
+      { label: 'Fichas publicadas', value: num(fichas.length) },
+      { label: 'Pendientes de revisión', value: num(pendientes.length) },
+      { label: 'Colonias representadas', value: num(colonias.size) },
+      { label: 'Municipios con lugares', value: num(municipios.size) },
     ]
   }, [fichas, pendientes])
 

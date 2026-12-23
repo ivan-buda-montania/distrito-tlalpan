@@ -8,6 +8,10 @@ const CSV_COLUMNAS = [
   'categoria',
   'formalidad',
   'colonia',
+  'municipio',
+  'entidad',
+  'direccion',
+  'clase_scian',
   'lat',
   'lon',
   'disciplinas',
@@ -36,6 +40,10 @@ export function toCSV(fichas: Ficha[], role: Role): string {
       f.categoria,
       f.formalidad,
       f.colonia,
+      f.municipio.nombre,
+      f.municipio.entidad,
+      f.denue?.direccion,
+      f.denue?.clase,
       loc.lat,
       loc.lon,
       f.disciplinas.join('; '),
@@ -54,11 +62,15 @@ export interface GeoJSONFeatureProps {
   id: string
   nombre: string
   categoria: string
-  formalidad: string
+  formalidad: string | null
   colonia: string
+  municipio: string
+  entidad: string
+  direccion: string | null
+  clase_scian: string | null
   disciplinas: string[]
   comunidades: string[]
-  anio: number
+  anio: number | null
   estado: string
   contacto_publico: string | null
 }
@@ -94,11 +106,15 @@ export function toGeoJSON(fichas: Ficha[], role: Role): GeoJSONFeatureCollection
           id: f.id,
           nombre: f.nombre,
           categoria: f.categoria,
-          formalidad: f.formalidad,
+          formalidad: f.formalidad ?? null,
           colonia: f.colonia,
+          municipio: f.municipio.nombre,
+          entidad: f.municipio.entidad,
+          direccion: f.denue?.direccion || null,
+          clase_scian: f.denue?.clase ?? null,
           disciplinas: f.disciplinas,
           comunidades: f.comunidades,
-          anio: f.anio,
+          anio: f.anio ?? null,
           estado: f.estado,
           contacto_publico:
             canViewField(f.contacto.visibilidad, role) && f.contacto.visibilidad === 'publico'

@@ -1,3 +1,4 @@
+import { TLALPAN } from '@/lib/municipio'
 import type { FichaDraft } from '@/types/ficha'
 import type { WizardDraft } from '@/features/wizard/store/wizardSlice'
 
@@ -11,7 +12,8 @@ export function toFichaDraft(w: WizardDraft): FichaDraft {
     formalidad: w.formalidad ?? 'emergente',
     lon: w.lon,
     lat: w.lat,
-    colonia: w.colonia,
+    colonia: w.colonia.trim(),
+    municipio: w.municipio ?? TLALPAN,
     disciplinas: w.disciplinas
       .split(',')
       .map((d) => d.trim())
