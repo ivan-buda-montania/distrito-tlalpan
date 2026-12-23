@@ -19,10 +19,10 @@ function Chip({ activo, onClick, children }: ChipProps) {
       type="button"
       aria-pressed={activo}
       onClick={onClick}
-      className={`flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[15px] font-semibold transition-colors ${
+      className={`flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[15px] font-semibold shadow-md transition-colors ${
         activo
           ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-input bg-card text-foreground hover:border-primary/50 hover:bg-accent'
+          : 'border-transparent bg-card text-foreground hover:border-primary/50 hover:bg-accent'
       }`}
     >
       {children}
@@ -37,7 +37,7 @@ interface MapFiltersProps {
   onBorrar: () => void
 }
 
-/** Filtros del mapa en horizontal. En pantallas chicas cada fila se desliza. */
+/** Filtros que flotan sobre el mapa. En pantallas chicas cada fila se desliza. */
 export function MapFilters({ actividad, onQuitarActividad, hayFiltros, onBorrar }: MapFiltersProps) {
   const role = useAppStore((s) => s.role)
   const [busqueda, setBusqueda] = useBusqueda()
@@ -54,12 +54,15 @@ export function MapFilters({ actividad, onQuitarActividad, hayFiltros, onBorrar 
     (c) => conLugares.includes(c.id) || CLASES.some((x) => x.categoria === c.id && x.total > 0),
   )
 
-  const fila = 'flex items-center gap-2 overflow-x-auto px-3 py-0.5 [scrollbar-width:none] sm:px-5'
+  // Los huecos entre botones dejan pasar el toque al mapa. El relleno vertical
+  // deja sitio a las sombras, que el desplazamiento horizontal recortaría.
+  const fila =
+    'flex items-center gap-2 overflow-x-auto px-3 pb-2.5 [scrollbar-width:none] *:pointer-events-auto sm:px-5 xl:contents'
 
   return (
-    <div className="shrink-0 space-y-2 border-b border-border bg-card py-2.5">
+    <div className="pointer-events-none xl:flex xl:flex-wrap xl:gap-2 xl:px-5 xl:pb-2.5">
       <div className={fila}>
-        <label className="flex h-11 min-w-48 max-w-80 flex-1 items-center gap-2 rounded-full border border-input bg-background px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
+        <label className="flex h-11 min-w-48 max-w-80 flex-1 items-center gap-2 rounded-full border border-transparent bg-card px-4 shadow-md xl:w-64 xl:flex-none focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/30">
           <Search className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -76,7 +79,7 @@ export function MapFilters({ actividad, onQuitarActividad, hayFiltros, onBorrar 
             type="button"
             onClick={onQuitarActividad}
             aria-label={`Quitar ${actividad.nombreFacil}`}
-            className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold text-white"
+            className="flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold text-white shadow-md"
             style={{ backgroundColor: actividad.color }}
           >
             <actividad.icon className="size-5" />
@@ -95,16 +98,15 @@ export function MapFilters({ actividad, onQuitarActividad, hayFiltros, onBorrar 
           <button
             type="button"
             onClick={onBorrar}
-            className="h-11 shrink-0 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold text-brand-alerta hover:bg-accent"
+            className="h-11 shrink-0 whitespace-nowrap rounded-full bg-card px-4 text-[15px] font-semibold text-brand-alerta shadow-md hover:bg-accent"
           >
             Borrar filtros
           </button>
         )}
       </div>
 
-      <div className={`${fila}`}>
+      <div className={fila}>
         <div role="group" aria-label="¿Qué buscas?" className="flex shrink-0 items-center gap-2">
-          <span className="mr-1 whitespace-nowrap text-[15px] font-bold">¿Qué buscas?</span>
           {categorias.map((c) => (
             <Chip key={c.id} activo={activeCategories.has(c.id)} onClick={() => toggleCategory(c.id)}>
               <c.icon className="size-4.5" />

@@ -34,3 +34,6 @@ export const MEXICO_ZOOM = 4
 export const CLUSTER_RADIUS = 62
 /** Hasta el máximo acercamiento: hay lugares en el mismo edificio, que se abren como lista. */
 export const CLUSTER_MAX_ZOOM = 22
+
+/** Alto de la barra de actividades, que flota al pie del mapa. */
+export const ALTO_ACTIVIDADES = 64

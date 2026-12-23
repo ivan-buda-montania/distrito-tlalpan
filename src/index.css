@@ -147,3 +147,8 @@
     letter-spacing: 0.08em;
   }
 }
+
+/* La atribución del mapa sube cuando la barra de actividades flota al pie. */
+.maplibregl-map .maplibregl-ctrl-bottom-right {
+  bottom: var(--abajo, 0);
+}

@@ -8,7 +8,7 @@ interface MapControlsProps {
 
 export function MapControls({ onZoomIn, onZoomOut, onFit }: MapControlsProps) {
   return (
-    <div className="absolute right-4 top-4 z-10 flex flex-col gap-2">
+    <div className="absolute right-3 top-(--arriba) z-10 sm:right-5 flex flex-col gap-2">
       <div className="overflow-hidden rounded-2xl bg-card/95 shadow-lg backdrop-blur">
         <button
           type="button"

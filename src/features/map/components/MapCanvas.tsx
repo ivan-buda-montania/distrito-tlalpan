@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import {
   Map as MapGl,
   Source,
@@ -20,7 +20,7 @@ import { ENTIDADES } from '@/data/entidades'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { CATEGORIA_BY_ID } from '@/data/seed/categorias'
 import { COMUNIDAD_BY_ID } from '@/data/seed/comunidades'
-import { MAP_STYLE_URL, CLUSTER_RADIUS, CLUSTER_MAX_ZOOM } from '@/map/style'
+import { ALTO_ACTIVIDADES, MAP_STYLE_URL, CLUSTER_RADIUS, CLUSTER_MAX_ZOOM } from '@/map/style'
 import { MapPin } from 'lucide-react'
 import { MapControls } from '@/features/map/components/MapControls'
 
@@ -74,13 +74,13 @@ function escalaDeColor(cuentas: number[], hoverId: string | null): ExpressionSpe
     'case',
     ['==', ['get', 'id'], hoverId ?? ''],
     '#FFD699',
-    ['==', ['get', 'n'], 0],
+    ['==', ['coalesce', ['get', 'n'], 0], 0],
     '#E6EBF2',
-    ['>=', ['get', 'n'], Math.max(cortes[2], 4)],
+    ['>=', ['coalesce', ['get', 'n'], 0], Math.max(cortes[2], 4)],
     AZULES[3],
-    ['>=', ['get', 'n'], Math.max(cortes[1], 3)],
+    ['>=', ['coalesce', ['get', 'n'], 0], Math.max(cortes[1], 3)],
     AZULES[2],
-    ['>=', ['get', 'n'], Math.max(cortes[0], 2)],
+    ['>=', ['coalesce', ['get', 'n'], 0], Math.max(cortes[0], 2)],
     AZULES[1],
     AZULES[0],
   ]
@@ -118,6 +118,8 @@ interface MapCanvasProps {
   municipio: Zona | null
   actividad: Comunidad | null
   onElegirZona: (id: string) => void
+  /** Alto de los controles que flotan sobre el borde superior del mapa. */
+  arriba: number
 }
 
 export function MapCanvas({
@@ -129,6 +131,7 @@ export function MapCanvas({
   municipio,
   actividad,
   onElegirZona,
+  arriba,
 }: MapCanvasProps) {
   const mapRef = useRef<MapRef>(null)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -238,16 +241,24 @@ export function MapCanvas({
     return () => observer.disconnect()
   }, [])
 
+  // En una ref: que cambie el alto de los filtros no debe mover el mapa.
+  const arribaRef = useRef(arriba)
+  useLayoutEffect(() => {
+    arribaRef.current = arriba
+  }, [arriba])
+
   const encuadrar = useCallback(
     (duration: number) => {
-      // La barra de actividades acaba de aparecer o irse: medir antes de encuadrar.
+      // Medir antes de encuadrar.
       mapRef.current?.resize()
+      const alto = containerRef.current?.clientHeight ?? 0
       const angosta = (containerRef.current?.clientWidth ?? 0) < 900
       mapRef.current?.fitBounds((municipio ?? entidad)?.bounds ?? MEXICO_BOUNDS, {
         // En pantallas angostas el título queda encima del mapa: se le deja su espacio.
         padding: {
-          top: angosta ? (entidad ? 160 : 112) : 14,
-          bottom: 14,
+          top: Math.min(arribaRef.current + (angosta ? (entidad ? (municipio ? 110 : 185) : 100) : 4), alto * 0.5),
+          // La barra de actividades aparece al llegar los lugares: se le aparta su sitio.
+          bottom: municipio ? Math.min(ALTO_ACTIVIDADES + 10, alto * 0.25) : 14,
           // En pantallas anchas la tarjeta queda a la izquierda, sin tapar el territorio.
           left: angosta || municipio ? 14 : 320,
           right: 14,
@@ -320,8 +331,14 @@ export function MapCanvas({
               )
               return
             }
+            const alto = containerRef.current?.clientHeight ?? 0
             mapRef.current?.fitBounds(bounds, {
-              padding: { top: 130, bottom: 80, left: 70, right: 80 },
+              padding: {
+                top: Math.min(arribaRef.current + 110, alto * 0.5),
+                bottom: Math.min(ALTO_ACTIVIDADES + 30, alto * 0.25),
+                left: 70,
+                right: 80,
+              },
               maxZoom: ZOOM_MAXIMO,
               duration: 700,
             })
@@ -441,6 +458,7 @@ export function MapCanvas({
           type="geojson"
           data={geojson}
           cluster
+          maxzoom={CLUSTER_MAX_ZOOM + 1}
           clusterMaxZoom={CLUSTER_MAX_ZOOM}
           clusterRadius={CLUSTER_RADIUS}
         >
